@@ -1,0 +1,105 @@
+@if (isOpen()) {
+  <div
+    class="wf-modal-backdrop"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="wf-enquiry-title"
+    (click)="onBackdropClick($event)"
+  >
+    <div class="wf-modal">
+      <header class="wf-modal__header">
+        <div>
+          <p class="wf-modal__eyebrow">{{ contextLabel() }}</p>
+          <h2 class="wf-modal__title" id="wf-enquiry-title">
+            Schedule your studio walkthrough
+          </h2>
+        </div>
+
+        <button
+          type="button"
+          class="wf-modal__close"
+          aria-label="Close demo request modal"
+          (click)="close()"
+        >
+          &times;
+        </button>
+      </header>
+
+      <form class="wf-modal__form" [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+        <div class="wf-modal__field">
+          <label class="wf-modal__label" for="wf-enquiry-name">Full Name</label>
+          <input
+            id="wf-enquiry-name"
+            type="text"
+            class="wf-modal__input"
+            formControlName="name"
+            placeholder="e.g. Aarav Mehta"
+            autocomplete="name"
+          />
+          @if (form.controls.name.invalid && (form.controls.name.touched || submitAttempted())) {
+            <span class="wf-modal__error">Please enter your name.</span>
+          }
+        </div>
+
+        <div class="wf-modal__row">
+          <div class="wf-modal__field">
+            <label class="wf-modal__label" for="wf-enquiry-email">Email Address</label>
+            <input
+              id="wf-enquiry-email"
+              type="email"
+              class="wf-modal__input"
+              formControlName="email"
+              placeholder="studio@example.com"
+              autocomplete="email"
+            />
+            @if (form.controls.email.invalid && (form.controls.email.touched || submitAttempted())) {
+              <span class="wf-modal__error">Please enter a valid email.</span>
+            }
+          </div>
+
+          <div class="wf-modal__field">
+            <label class="wf-modal__label" for="wf-enquiry-phone">Phone Number</label>
+            <input
+              id="wf-enquiry-phone"
+              type="tel"
+              class="wf-modal__input"
+              formControlName="phone"
+              placeholder="+91 98765 43210"
+              autocomplete="tel"
+            />
+            @if (form.controls.phone.invalid && (form.controls.phone.touched || submitAttempted())) {
+              <span class="wf-modal__error">Please enter your phone number.</span>
+            }
+          </div>
+        </div>
+
+        <div class="wf-modal__field">
+          <label class="wf-modal__label" for="wf-enquiry-query">Your Query</label>
+          <textarea
+            id="wf-enquiry-query"
+            rows="3"
+            class="wf-modal__textarea"
+            formControlName="query"
+            placeholder="Tell us about your studio size or workflow..."
+          ></textarea>
+          @if (form.controls.query.invalid && (form.controls.query.touched || submitAttempted())) {
+            <span class="wf-modal__error">Please include a brief note.</span>
+          }
+        </div>
+
+        <div class="wf-modal__actions">
+          <button
+            type="button"
+            class="wf-modal__btn wf-modal__btn--secondary"
+            (click)="close()"
+          >
+            Cancel
+          </button>
+          <button type="submit" class="wf-modal__btn wf-modal__btn--primary">
+            Request Demo
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}

@@ -1,0 +1,67 @@
+<section class="wf-hero" aria-labelledby="wf-hero-heading">
+  @if (!heroImageFailed()) {
+    <div class="wf-hero__backdrop" aria-hidden="true">
+      <img
+        class="wf-hero__bg-image"
+        src="/assests/images/hero-wedding.jpg"
+        alt=""
+        (error)="onHeroImageError()"
+      />
+      <div class="wf-hero__bg-veil"></div>
+    </div>
+  }
+
+  <div class="wf-hero__container" appRevealOnScroll>
+    <p class="wf-hero__eyebrow">FOR WEDDING PHOTOGRAPHY &amp; FILM STUDIOS</p>
+
+    <h1 class="wf-hero__title" id="wf-hero-heading">
+      From first inquiry to final film, calmly in sync.
+    </h1>
+
+    <p class="wf-hero__subtitle">
+      Replace scattered WhatsApp chats and fragile Excel sheets with one quiet
+      workspace&mdash;built to run bookings, day-wise crews, payments, and
+      final delivery.
+    </p>
+
+    <div class="wf-hero__actions">
+      <button
+        type="button"
+        class="wf-hero__btn wf-hero__btn--primary"
+        (click)="onStartTrial()"
+      >
+        Get Demo
+      </button>
+
+      <button
+        type="button"
+        class="wf-hero__btn wf-hero__btn--secondary"
+        (click)="onWatchDemo()"
+      >
+        <svg
+          class="wf-hero__btn-icon"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.75"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <circle cx="12" cy="12" r="10" />
+          <polygon points="10 8 16 12 10 16 10 8" />
+        </svg>
+        Watch 2-Min Demo
+      </button>
+    </div>
+
+    @if (showTalentLink) {
+      <p class="wf-hero__talent-note">
+        Freelance photographer or editor?
+        <a class="wf-hero__talent-link" routerLink="/freelancer-register">
+          Join Talent Network &rarr;
+        </a>
+      </p>
+    }
+  </div>
+</section>

@@ -1,0 +1,347 @@
+<main class="storage-page">
+    <div class="storage-inner">
+
+        <!-- text-3xl font-bold tracking-tight -->
+        <div class="storage-header">
+            <h1 class="page-title">Storage</h1>
+            <p class="page-subtitle">Private Cloudflare R2 workspace with automatic Deep Archive retention.</p>
+        </div>
+
+        <!-- grid gap-3 sm:grid-cols-2 lg:grid-cols-4 -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div>
+                    <div class="stat-label">Used</div>
+                    <div class="stat-value">{{ usedLabel() }}</div>
+                </div>
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                    class="stat-icon" aria-hidden="true">
+                    <line x1="22" y1="12" x2="2" y2="12"></line>
+                    <path
+                        d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z">
+                    </path>
+                    <line x1="6" y1="16" x2="6.01" y2="16"></line>
+                    <line x1="10" y1="16" x2="10.01" y2="16"></line>
+                </svg>
+            </div>
+
+            <div class="stat-card">
+                <div>
+                    <div class="stat-label">Uploading</div>
+                    <div class="stat-value">{{ uploadingLabel() }}</div>
+                </div>
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                    class="stat-icon" aria-hidden="true">
+                    <path d="M14 2v4a2 2 0 0 0 2 2h4"></path>
+                    <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"></path>
+                    <path d="M12 12v6"></path>
+                    <path d="m15 15-3-3-3 3"></path>
+                </svg>
+            </div>
+
+            <div class="stat-card">
+                <div>
+                    <div class="stat-label">Available</div>
+                    <div class="stat-value">{{ availableLabel() }}</div>
+                </div>
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                    class="stat-icon" aria-hidden="true">
+                    <rect width="20" height="5" x="2" y="3" rx="1"></rect>
+                    <path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"></path>
+                    <path d="M10 12h4"></path>
+                </svg>
+            </div>
+
+            <div class="stat-card">
+                <div>
+                    <div class="stat-label">Files</div>
+                    <div class="stat-value">{{ filesCount() }}</div>
+                </div>
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                    class="stat-icon" aria-hidden="true">
+                    <rect width="18" height="18" x="3" y="3" rx="2" ry="2"></rect>
+                    <circle cx="9" cy="9" r="2"></circle>
+                    <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"></path>
+                </svg>
+            </div>
+        </div>
+
+        <!-- Storage allocation card -->
+        <section class="panel-card">
+            <div class="panel-header panel-header--row">
+                <div class="panel-title">Storage allocation</div>
+                <span class="allocation-fraction">{{ usedLabel() }} / {{ totalLabel() }}</span>
+            </div>
+            <div class="panel-body">
+                <div class="progress-track" role="progressbar" [attr.aria-valuenow]="usagePercent()" aria-valuemin="0"
+                    aria-valuemax="100">
+                    <div class="progress-fill" [style.width.%]="usagePercent()"></div>
+                </div>
+                <p class="allocation-note">
+                    Completed projects become archive-eligible {{ archiveEligibleDays() }} days after full payment and
+                    final delivery.
+                </p>
+            </div>
+        </section>
+
+        <!-- Upload to booking card -->
+        <section class="panel-card">
+            <div class="panel-header">
+                <div class="panel-title">Upload to booking</div>
+            </div>
+            <div class="panel-body">
+                <div class="upload-row">
+                    <div class="select-wrap">
+                        <button type="button" role="combobox" [attr.aria-expanded]="isBookingMenuOpen()"
+                            class="select-trigger" [class.select-trigger--open]="isBookingMenuOpen()"
+                            (click)="toggleBookingMenu()" [disabled]="isLoadingBookings()">
+                            <span [class.select-placeholder]="!selectedBookingId()">{{ bookingLabel }}</span>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round" class="select-chevron" aria-hidden="true">
+                                <path d="m6 9 6 6 6-6"></path>
+                            </svg>
+                        </button>
+                        <ul class="select-panel" *ngIf="isBookingMenuOpen()">
+                            <li *ngIf="isLoadingBookings()" class="select-panel-empty">Loading bookings...</li>
+                            <li *ngFor="let b of bookingOptions()" class="select-panel-item"
+                                [class.select-panel-item--selected]="b.id === selectedBookingId()"
+                                (click)="selectBooking(b.id)">
+                                <span>{{ b.label }}</span>
+                                <svg *ngIf="b.id === selectedBookingId()" xmlns="http://www.w3.org/2000/svg" width="24"
+                                    height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                    stroke-linecap="round" stroke-linejoin="round" class="select-check"
+                                    aria-hidden="true">
+                                    <path d="M20 6 9 17l-5-5"></path>
+                                </svg>
+                            </li>
+                            <li *ngIf="!isLoadingBookings() && bookingOptions().length === 0" class="select-panel-empty">No bookings found</li>
+                        </ul>
+                    </div>
+
+                    <div class="select-wrap select-wrap--fixed">
+                        <button type="button" role="combobox" [attr.aria-expanded]="isRawTypeMenuOpen()"
+                            class="select-trigger" [class.select-trigger--open]="isRawTypeMenuOpen()"
+                            (click)="toggleRawTypeMenu()">
+                            <span>{{ rawTypeLabel }}</span>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round" class="select-chevron" aria-hidden="true">
+                                <path d="m6 9 6 6 6-6"></path>
+                            </svg>
+                        </button>
+                        <ul class="select-panel" *ngIf="isRawTypeMenuOpen()">
+                            <li *ngFor="let o of rawTypeOptions" class="select-panel-item"
+                                [class.select-panel-item--selected]="o.value === selectedRawType()"
+                                (click)="selectRawType(o.value)">
+                                <span>{{ o.label }}</span>
+                                <svg *ngIf="o.value === selectedRawType()" xmlns="http://www.w3.org/2000/svg" width="24"
+                                    height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                    stroke-linecap="round" stroke-linejoin="round" class="select-check"
+                                    aria-hidden="true">
+                                    <path d="M20 6 9 17l-5-5"></path>
+                                </svg>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="select-wrap select-wrap--fixed">
+                        <button type="button" role="combobox" [attr.aria-expanded]="isMediaTypeMenuOpen()"
+                            class="select-trigger" [class.select-trigger--open]="isMediaTypeMenuOpen()"
+                            (click)="toggleMediaTypeMenu()">
+                            <span>{{ mediaTypeLabel }}</span>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round" class="select-chevron" aria-hidden="true">
+                                <path d="m6 9 6 6 6-6"></path>
+                            </svg>
+                        </button>
+                        <ul class="select-panel" *ngIf="isMediaTypeMenuOpen()">
+                            <li *ngFor="let o of mediaTypeOptions" class="select-panel-item"
+                                [class.select-panel-item--selected]="o.value === selectedMediaType()"
+                                (click)="selectMediaType(o.value)">
+                                <span>{{ o.label }}</span>
+                                <svg *ngIf="o.value === selectedMediaType()" xmlns="http://www.w3.org/2000/svg"
+                                    width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="select-check"
+                                    aria-hidden="true">
+                                    <path d="M20 6 9 17l-5-5"></path>
+                                </svg>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <button type="button" class="choose-file-btn"
+                        [disabled]="isUploading()"
+                        (click)="onChooseFile(fileInput)">
+                        <svg *ngIf="!isUploading()" xmlns="http://www.w3.org/2000/svg" width="24"
+                            height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M14 2v4a2 2 0 0 0 2 2h4"></path>
+                            <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"></path>
+                            <path d="M12 12v6"></path>
+                            <path d="m15 15-3-3-3 3"></path>
+                        </svg>
+                        <span *ngIf="isUploading()" class="spinner-icon"></span>
+                        {{ isUploading() ? 'Uploading...' : 'Choose file' }}
+                    </button>
+                    <input #fileInput type="file" multiple class="hidden-file-input" (change)="onFileSelected($event)" />
+                </div>
+
+                <!-- Quick Portal Links for the selected booking -->
+                <div *ngIf="selectedBookingId()" class="booking-portal-links" style="margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border-color); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;">
+                    <div style="font-size: 13px; color: var(--muted-fg);">
+                        <strong>Active Booking:</strong> <code style="padding: 2px 6px; background: var(--muted-bg); border-radius: 4px; font-family: monospace;">{{ selectedBookingId() }}</code>
+                    </div>
+                    <div style="display: flex; gap: 8px;">
+                        <button type="button" class="file-action-btn" (click)="openLink('gallery', selectedBookingId()!)" title="Open Selection Gallery">
+                            Selection Gallery &#8599;
+                        </button>
+                        <button type="button" class="file-action-btn" (click)="copyLink('gallery', selectedBookingId()!)" title="Copy Selection Gallery Link">
+                            Copy Gallery Link
+                        </button>
+                        <button type="button" class="file-action-btn" (click)="openLink('delivery', selectedBookingId()!)" title="Open Delivery Portal">
+                            Delivery Portal &#8599;
+                        </button>
+                        <button type="button" class="file-action-btn" (click)="copyLink('delivery', selectedBookingId()!)" title="Copy Delivery Link">
+                            Copy Delivery Link
+                        </button>
+                    </div>
+                </div>
+
+                <div *ngIf="isUploading()" class="allocation-note">
+  Uploading {{ uploadDoneFiles() }} / {{ uploadTotalFiles() }} files ({{ uploadPercent() }}%)
+</div>
+            </div>
+        </section>
+
+        <!-- Files list card -->
+        <section class="panel-card">
+            <div class="panel-header">
+                <!-- grid gap-2 md:grid-cols-[1fr_180px_auto] -->
+                <div class="files-filter-row">
+                    <div class="field-with-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                            class="field-icon" aria-hidden="true">
+                            <path d="m21 21-4.34-4.34"></path>
+                            <circle cx="11" cy="11" r="8"></circle>
+                        </svg>
+                        <input class="text-input text-input--icon" placeholder="Search file or customer"
+                            [ngModel]="searchTerm()" (ngModelChange)="searchTerm.set($event)" />
+                    </div>
+
+                    <div class="select-wrap select-wrap--fixed-lg">
+                        <button type="button" role="combobox" [attr.aria-expanded]="isCategoryMenuOpen()"
+                            class="select-trigger" [class.select-trigger--open]="isCategoryMenuOpen()"
+                            (click)="toggleCategoryMenu()">
+                            <span>{{ categoryLabel }}</span>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round" class="select-chevron" aria-hidden="true">
+                                <path d="m6 9 6 6 6-6"></path>
+                            </svg>
+                        </button>
+                        <ul class="select-panel" *ngIf="isCategoryMenuOpen()">
+                            <li *ngFor="let o of categoryOptions" class="select-panel-item"
+                                [class.select-panel-item--selected]="o.value === selectedCategory()"
+                                (click)="selectCategory(o.value)">
+                                <span>{{ o.label }}</span>
+                                <svg *ngIf="o.value === selectedCategory()" xmlns="http://www.w3.org/2000/svg"
+                                    width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="select-check"
+                                    aria-hidden="true">
+                                    <path d="M20 6 9 17l-5-5"></path>
+                                </svg>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel-body">
+                <div *ngIf="isLoadingFiles()" class="loading-state" style="padding: 32px 0; text-align: center; color: var(--muted-fg);">
+                    <p>Loading files...</p>
+                </div>
+
+                <div *ngIf="!isLoadingFiles()" class="file-list">
+                    <div *ngFor="let file of filteredFiles()" class="file-row">
+                        <div class="file-icon-box">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round" aria-hidden="true">
+                                <rect width="18" height="18" x="3" y="3" rx="2" ry="2"></rect>
+                                <circle cx="9" cy="9" r="2"></circle>
+                                <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"></path>
+                            </svg>
+                        </div>
+                        <div class="file-info">
+                            <div class="file-name">{{ file.name }}</div>
+                            <div class="file-meta">
+                                <span>{{ file.customer }}</span> &bull; 
+                                <span>{{ file.bookingNumber || 'Booking' }}</span> &bull; 
+                                <span>{{ file.sizeLabel }}</span> &bull; 
+                                <a href="javascript:void(0)" (click)="openLink('gallery', file.bookingId)" style="color: var(--brand); text-decoration: underline;" title="Open Selection Gallery">Gallery</a> &bull;
+                                <a href="javascript:void(0)" (click)="openLink('delivery', file.bookingId)" style="color: var(--brand); text-decoration: underline;" title="Open Delivery Portal">Delivery</a> &bull;
+                                <a href="javascript:void(0)" (click)="copyLink('gallery', file.bookingId)" style="color: var(--muted-fg);" title="Copy Gallery Link">Copy link</a>
+                            </div>
+                        </div>
+                        <div class="file-badge">{{ file.badge }}</div>
+                        <button *ngIf="file.action === 'download'" type="button" class="file-action-btn"
+                            (click)="onDownload(file)">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round" aria-hidden="true">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                <polyline points="7 10 12 15 17 10"></polyline>
+                                <line x1="12" y1="15" x2="12" y2="3"></line>
+                            </svg>
+                            Download
+                        </button>
+                        <button *ngIf="file.action === 'download' && (file.category === 'raw' || file.category === 'other')" type="button" class="file-action-btn"
+                            (click)="onArchive(file)" title="Archive to AWS S3 Glacier Deep Archive">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round" aria-hidden="true">
+                                <path d="m19 11-4-4-4 4"></path>
+                                <path d="M15 7v10"></path>
+                                <rect width="20" height="5" x="2" y="17" rx="1"></rect>
+                            </svg>
+                            Archive
+                        </button>
+                        <button *ngIf="file.action === 'restore'" type="button" class="file-action-btn"
+                            (click)="onRestore(file)">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round" aria-hidden="true">
+                                <rect width="20" height="5" x="2" y="3" rx="1"></rect>
+                                <path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"></path>
+                                <path d="M10 12h4"></path>
+                            </svg>
+                            Restore
+                        </button>
+                        <button type="button" class="file-action-btn file-action-btn--delete"
+                            (click)="onDelete(file)">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round" aria-hidden="true">
+                                <path d="M3 6h18"></path>
+                                <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path>
+                                <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path>
+                                <line x1="10" y1="11" x2="10" y2="17"></line>
+                                <line x1="14" y1="11" x2="14" y2="17"></line>
+                            </svg>
+                            Delete
+                        </button>
+                    </div>
+
+                    <p *ngIf="filteredFiles().length === 0" class="empty-state">No files match these filters.</p>
+                </div>
+            </div>
+        </section>
+    </div>
+</main>

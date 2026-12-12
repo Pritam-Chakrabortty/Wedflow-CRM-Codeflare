@@ -1,0 +1,239 @@
+<div class="production-page">
+  <div class="page-header">
+    <div>
+      <h1>Post-Production</h1>
+      <p class="page-subtitle">Manage photo &amp; video editing, album design, and client delivery pipelines.</p>
+    </div>
+    <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
+      <a routerLink="/workflow-board" class="btn-secondary" style="text-decoration: none; padding: 0.5rem 0.9rem; border-radius: 0.5rem; border: 1px solid hsl(var(--border)); color: hsl(var(--foreground)); font-size: 0.875rem; font-weight: 500;">Workflow Board</a>
+      <a routerLink="/storage" class="btn-secondary" style="text-decoration: none; padding: 0.5rem 0.9rem; border-radius: 0.5rem; border: 1px solid hsl(var(--border)); color: hsl(var(--foreground)); font-size: 0.875rem; font-weight: 500;">Media Storage</a>
+      <button class="btn-primary" (click)="onNewTicket()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+        New Task
+      </button>
+    </div>
+  </div>
+
+  <!-- AI Photo Culling ($0 Local) -->
+  <div class="escalation-card" style="margin-bottom: 1rem;">
+    <button type="button" class="escalation-trigger" (click)="toggleCullingPanel()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4"/><path d="m16.2 7.8 2.9-2.9"/><path d="M18 12h4"/><path d="m16.2 16.2 2.9 2.9"/><path d="M12 18v4"/><path d="m4.9 19.1 2.9-2.9"/><path d="M2 12h4"/><path d="m4.9 4.9 2.9 2.9"/></svg>
+      AI Photo Culling (Blur, Duplicates &amp; Exposure)
+      <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" [class.rotated]="isCullingOpen"><path d="m6 9 6 6 6-6"/></svg>
+    </button>
+    <div class="escalation-content" *ngIf="isCullingOpen">
+      <p class="escalation-note">Select wedding photos to automatically detect blurry shots, under/overexposure, and near-duplicates locally with $0 API cost.</p>
+      <div style="display: flex; align-items: center; gap: 1rem; margin: 0.75rem 0; flex-wrap: wrap;">
+        <input type="file" multiple accept="image/*" (change)="onCullingFilesSelected($event)" [disabled]="isCullingRunning" />
+        <span *ngIf="isCullingRunning" style="font-size: 0.875rem; color: hsl(var(--primary));">Analyzing photos locally...</span>
+        <span *ngIf="cullingError" style="font-size: 0.875rem; color: hsl(var(--destructive));">{{ cullingError }}</span>
+      </div>
+
+      <div *ngIf="cullingSummary" style="display: flex; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 1rem; font-size: 0.85rem;">
+        <span style="padding: 0.25rem 0.6rem; border-radius: 999px; background: hsl(var(--secondary));">Total: {{ cullingSummary.total }}</span>
+        <span style="padding: 0.25rem 0.6rem; border-radius: 999px; background: #dcfce7; color: #166534;">Keep: {{ cullingSummary.keep }}</span>
+        <span style="padding: 0.25rem 0.6rem; border-radius: 999px; background: #fee2e2; color: #991b1b;">Blurry: {{ cullingSummary.blurry }}</span>
+        <span style="padding: 0.25rem 0.6rem; border-radius: 999px; background: #fef3c7; color: #92400e;">Duplicates: {{ cullingSummary.duplicate }}</span>
+        <span style="padding: 0.25rem 0.6rem; border-radius: 999px; background: #e0e7ff; color: #3730a3;">Exposure Issues: {{ cullingSummary.underexposed + cullingSummary.overexposed }}</span>
+        <span style="padding: 0.25rem 0.6rem; color: hsl(var(--muted-foreground));">{{ cullingSummary.processingMs }} ms</span>
+      </div>
+
+      <div *ngIf="cullingResults.length > 0" class="escalation-table">
+        <div class="escalation-table-header">
+          <div class="escalation-table-cell">File</div>
+          <div class="escalation-table-cell">Status</div>
+          <div class="escalation-table-cell">Quality</div>
+          <div class="escalation-table-cell">Sharpness / Exposure</div>
+        </div>
+        <div class="escalation-table-row" *ngFor="let item of cullingResults">
+          <div class="escalation-table-cell">{{ item.filename }}</div>
+          <div class="escalation-table-cell" style="text-transform: capitalize; font-weight: 600;">{{ item.status }}</div>
+          <div class="escalation-table-cell">{{ item.qualityScore }}/100</div>
+          <div class="escalation-table-cell">Sharpness {{ item.sharpnessScore }} · {{ item.exposureStatus }} <span *ngIf="item.duplicateOf">(dup of {{ item.duplicateOf }})</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Escalation matrix -->
+  <div class="escalation-card">
+    <button type="button" class="escalation-trigger" (click)="toggleEscalation()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg>
+      Escalation matrix
+      <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" [class.rotated]="isEscalationOpen"><path d="m6 9 6 6 6-6"/></svg>
+    </button>
+    <div class="escalation-content" *ngIf="isEscalationOpen">
+      <p class="escalation-note">Overdue tickets automatically move to the highest matching level. Acknowledgement remains visible in the audit trail.</p>
+      
+      <div class="escalation-table">
+        <div class="escalation-table-header">
+          <div class="escalation-table-cell">Level</div>
+          <div class="escalation-table-cell">Overdue Hours</div>
+          <div class="escalation-table-cell">Role</div>
+          <div class="escalation-table-cell">Priority</div>
+        </div>
+        <div class="escalation-table-row" *ngFor="let lvl of escalationLevels">
+          <div class="escalation-table-cell level-badge">Level {{ lvl.level }}</div>
+          <div class="escalation-table-cell">
+            <input type="number" class="escalation-input" [(ngModel)]="lvl.overdue_hours" placeholder="Hours" min="0" />
+          </div>
+          <div class="escalation-table-cell">
+            <select class="escalation-select" [(ngModel)]="lvl.role">
+              <option value="HR">HR</option>
+              <option value="Admin">Admin</option>
+              <option value="Superadmin">Superadmin</option>
+              <option value="Manager">Manager</option>
+            </select>
+          </div>
+          <div class="escalation-table-cell">
+            <select class="escalation-select" [(ngModel)]="lvl.priority">
+              <option value="Normal">Normal</option>
+              <option value="High">High</option>
+              <option value="Critical">Critical</option>
+              <option value="Low">Low</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      
+      <div class="escalation-actions">
+        <button class="btn-primary btn-sm" (click)="onSaveMatrix()">Save matrix</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Status pills -->
+  <div class="status-pills">
+    <button
+      type="button" class="status-pill"
+      *ngFor="let s of statusFilters"
+      [class.active]="activeStatus === s.key"
+      (click)="setStatusFilter(s.key)"
+    >
+      {{ s.label }} <span class="pill-count">({{ counts[s.key] }})</span>
+    </button>
+  </div>
+
+  <!-- Loading Skeleton State -->
+  <div class="ticket-list" *ngIf="isLoading" style="margin-top: 1rem;">
+    <div class="ticket-card" *ngFor="let s of [1, 2, 3, 4]">
+      <div class="ticket-main" style="width: 75%;">
+        <div class="ticket-title-row" style="margin-bottom: 0.5rem;">
+          <span class="skeleton-line" style="width: 50%; height: 1.1rem;"></span>
+          <span class="skeleton-line" style="width: 70px; height: 1.25rem; border-radius: 9999px;"></span>
+          <span class="skeleton-line" style="width: 60px; height: 1.25rem; border-radius: 9999px;"></span>
+        </div>
+        <div class="ticket-meta" style="margin-bottom: 0.5rem;">
+          <span class="skeleton-line" style="width: 100px; height: 0.85rem;"></span>
+          <span class="skeleton-line" style="width: 140px; height: 0.85rem;"></span>
+          <span class="skeleton-line" style="width: 120px; height: 0.85rem;"></span>
+        </div>
+        <span class="skeleton-line skeleton-line--sm" style="width: 150px;"></span>
+      </div>
+      <div class="ticket-actions">
+        <span class="skeleton-line" style="width: 60px; height: 1.75rem; border-radius: 0.375rem;"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Error state -->
+  <div class="error-state" *ngIf="error">
+    <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+    <p>{{ error }}</p>
+    <button class="retry-btn" (click)="loadTickets()">Retry</button>
+  </div>
+
+  <!-- Filter row -->
+  <div class="filter-row" *ngIf="!isLoading && !error">
+    <div class="search-field">
+      <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input class="search-input" type="text" placeholder="Task, customer or assignee" [(ngModel)]="searchTerm" />
+    </div>
+    <input class="date-input" type="text" placeholder="DD-MM-YYYY" [(ngModel)]="deadlineFrom" maxlength="10" />
+    <input class="date-input" type="text" placeholder="DD-MM-YYYY" [(ngModel)]="deadlineTo" maxlength="10" />
+
+    <div class="custom-select priority-select">
+      <button type="button" class="custom-select-trigger" (click)="togglePriorityDropdown()">
+        <span>{{ selectedPriority ? priorityLabel(selectedPriority) : 'All priorities' }}</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" [class.rotated]="isPriorityOpen"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      <div class="custom-select-backdrop" *ngIf="isPriorityOpen" (click)="closePriorityDropdown()"></div>
+      <div class="custom-select-menu" *ngIf="isPriorityOpen">
+        <button type="button" class="custom-select-option" [class.selected]="!selectedPriority" (click)="selectPriority('')">All priorities</button>
+        <button type="button" class="custom-select-option" *ngFor="let p of priorities" [class.selected]="selectedPriority === p" (click)="selectPriority(p)">{{ priorityLabel(p) }}</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ticket list -->
+  <div class="ticket-list" *ngIf="!isLoading && !error">
+    <div class="ticket-empty" *ngIf="filteredTickets.length === 0">
+      No production tickets found. Create your first ticket to get started.
+    </div>
+    
+    <div class="ticket-card" *ngFor="let t of filteredTickets" [class.escalated]="t.is_overdue">
+      <div class="ticket-main">
+        <div class="ticket-title-row">
+          <span class="ticket-title">{{ t.title }}</span>
+          <span class="badge" [ngClass]="'status-' + t.status">{{ statusLabel(t.status) }}</span>
+          <span class="badge status-overdue" *ngIf="t.is_overdue">Overdue</span>
+          <span class="badge escalation-badge" *ngIf="t.escalation_level">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg>
+            Escalation L{{ t.escalation_level }} · {{ t.escalation_role }}
+          </span>
+          <span class="badge" style="background: rgba(31, 143, 71, 0.25); color: #4ade80; border: 1px solid rgba(74, 222, 128, 0.4);" *ngIf="t.is_acknowledged">
+            Acknowledged
+          </span>
+          <span class="badge priority-badge" [ngClass]="'priority-' + t.priority">{{ priorityLabel(t.priority) }}</span>
+        </div>
+        <div class="ticket-meta">
+          <span>{{ typeLabelFor(t.category) }}</span>
+          <span>Booking: {{ t.client_name || 'Unassigned' }}</span>
+          <span class="ticket-assignee">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m22 21-3-3m0 0a5.5 5.5 0 1 0-8-8 5.5 5.5 0 0 0 8 8Z"/></svg>
+            {{ t.assignee_name || 'Unassigned' }}
+          </span>
+        </div>
+        <div class="ticket-deadline">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.46 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+          Deadline: {{ formatDeadline(t.deadline) }}
+        </div>
+        <div class="ticket-material" *ngIf="t.material_note">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 9.4 7.55 4.24"/><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.29 7 8.71 5 8.71-5"/><path d="M12 22V12"/></svg>
+          {{ t.material_note }}
+        </div>
+      </div>
+      <div class="ticket-actions">
+        <button class="btn-outline btn-sm" *ngIf="t.escalation_level && !t.is_acknowledged" (click)="onAcknowledge(t)">Acknowledge</button>
+        <button class="icon-btn" type="button" (click)="onEditTicket(t)" aria-label="Edit ticket">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="ticket-empty" *ngIf="filteredTickets.length === 0">No tickets match the current filters.</div>
+  </div>
+  <app-new-ticket-modal
+    *ngIf="showNewTicketModal"
+    [bookings]="bookings"
+    [staff]="staff"
+    (closeModal)="onCloseNewTicket()"
+    (create)="onCreateTicket($event)"
+  ></app-new-ticket-modal>
+
+  <app-edit-ticket-modal
+    *ngIf="showEditTicketModal"
+    [ticket]="selectedTicketForEdit"
+    [staff]="staff"
+    (closeModal)="onCloseEditTicket()"
+    (update)="onUpdateTicket($event)"
+  ></app-edit-ticket-modal>
+
+  <app-toast
+    [visible]="toastVisible"
+    [title]="toastTitle"
+    [message]="toastMsg"
+    [variant]="toastVariant"
+    (closed)="onToastClosed()"
+  ></app-toast>
+</div>
