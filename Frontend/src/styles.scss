@@ -294,7 +294,7 @@ html.light .color-white {
 }
 
 // styles.scss-e add koro (scoped to CRM routes)
-:where(app-root > :not(app-landing-page):not(app-blog):not(app-comparison):not(app-legal-page):not(app-workflow-detail)) {
+:where(app-root > :not(app-landing-page):not(app-blog):not(app-comparison):not(app-legal-page):not(app-workflow-detail):not(app-login):not(app-freelancer-login)) {
   button:not([role="switch"]),
   [role="button"],
   a.inline-flex,
@@ -355,7 +355,7 @@ html.light {
    Apply attractive styles to all CRM pages without bleeding into public landing pages
 =========================== */
 
-:where(app-root > :not(app-landing-page):not(app-blog):not(app-comparison):not(app-legal-page):not(app-workflow-detail)) {
+:where(app-root > :not(app-landing-page):not(app-blog):not(app-comparison):not(app-legal-page):not(app-workflow-detail):not(app-login):not(app-freelancer-login)) {
 /* Universal Card Styles */
 .card,
 .card-block,
@@ -1013,8 +1013,8 @@ html {
   scroll-behavior: smooth;
 }
 
-html:has(app-landing-page, app-blog, app-comparison, app-legal-page, app-workflow-detail),
-body:has(app-landing-page, app-blog, app-comparison, app-legal-page, app-workflow-detail) {
+html:has(app-landing-page, app-blog, app-comparison, app-legal-page, app-workflow-detail, app-login, app-freelancer-login),
+body:has(app-landing-page, app-blog, app-comparison, app-legal-page, app-workflow-detail, app-login, app-freelancer-login) {
   background: var(--wf-bg-canvas);
   color: var(--wf-text-primary);
 }
@@ -1032,7 +1032,9 @@ app-landing-page,
 app-blog,
 app-comparison,
 app-legal-page,
-app-workflow-detail {
+app-workflow-detail,
+app-login,
+app-freelancer-login {
   display: block;
   min-height: 100vh;
   background-color: var(--wf-bg-canvas);
