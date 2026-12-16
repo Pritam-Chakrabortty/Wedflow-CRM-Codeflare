@@ -8,6 +8,7 @@
   align-items: center;
   justify-content: center;
   padding: 1.25rem;
+  animation: wfBackdropFade 0.22s ease both;
 }
 
 .wf-modal {
@@ -18,6 +19,7 @@
   border-radius: var(--wf-radius-lg);
   box-shadow: var(--wf-shadow-hover);
   padding: 2rem;
+  animation: wfModalPop 0.3s var(--wf-ease-tactile) both;
 
   &__header {
     display: flex;
@@ -184,5 +186,32 @@
     &__btn {
       width: 100%;
     }
+  }
+}
+
+@keyframes wfBackdropFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes wfModalPop {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wf-modal-backdrop,
+  .wf-modal {
+    animation: none;
   }
 }

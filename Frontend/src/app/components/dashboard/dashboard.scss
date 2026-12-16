@@ -95,6 +95,10 @@
     }
   }
 
+  &__panel {
+    animation: wfDashboardPanelIn 0.32s var(--wf-ease-tactile) both;
+  }
+
   &__panel-top {
     display: flex;
     align-items: flex-start;
@@ -411,5 +415,22 @@
     &__booking-actions {
       justify-content: flex-start;
     }
+  }
+}
+
+@keyframes wfDashboardPanelIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wf-dashboard__panel {
+    animation: none;
   }
 }

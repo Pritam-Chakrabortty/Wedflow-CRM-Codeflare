@@ -22,6 +22,8 @@
     opacity: 1;
     filter: saturate(0.95) contrast(1.03);
     display: block;
+    animation: wfHeroBgDrift 20s ease-in-out infinite alternate;
+    will-change: transform;
   }
 
   &__bg-veil {
@@ -48,6 +50,7 @@
     text-transform: uppercase;
     color: var(--wf-accent);
     margin-bottom: 1.5rem;
+    animation: wfHeroFadeUp 0.65s var(--wf-ease-tactile) 0.05s both;
   }
 
   &__title {
@@ -58,6 +61,7 @@
     letter-spacing: -0.025em;
     color: var(--wf-text-primary);
     margin-bottom: 1.75rem;
+    animation: wfHeroFadeUp 0.75s var(--wf-ease-tactile) 0.14s both;
   }
 
   &__subtitle {
@@ -66,6 +70,7 @@
     color: var(--wf-text-secondary);
     max-width: 580px;
     margin-bottom: 2.5rem;
+    animation: wfHeroFadeUp 0.75s var(--wf-ease-tactile) 0.24s both;
   }
 
   &__actions {
@@ -75,6 +80,7 @@
     flex-wrap: wrap;
     gap: 0.875rem;
     margin-bottom: 1.75rem;
+    animation: wfHeroFadeUp 0.75s var(--wf-ease-tactile) 0.34s both;
   }
 
   &__btn {
@@ -89,7 +95,20 @@
     font-weight: 500;
     cursor: pointer;
     white-space: nowrap;
-    transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+    transition: background-color 0.2s ease,
+      border-color 0.2s ease,
+      color 0.2s ease,
+      transform 0.22s var(--wf-ease-tactile),
+      box-shadow 0.22s ease;
+
+    &:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--wf-shadow-md);
+    }
+
+    &:active {
+      transform: translateY(0) scale(0.985);
+    }
 
     &--primary {
       background-color: var(--wf-accent);
@@ -124,6 +143,7 @@
   &__talent-note {
     font-size: 0.875rem;
     color: var(--wf-text-muted);
+    animation: wfHeroFadeUp 0.75s var(--wf-ease-tactile) 0.42s both;
   }
 
   &__talent-link {
@@ -170,5 +190,36 @@
     &__btn {
       width: 100%;
     }
+  }
+}
+
+@keyframes wfHeroFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes wfHeroBgDrift {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.045);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wf-hero__bg-image,
+  .wf-hero__eyebrow,
+  .wf-hero__title,
+  .wf-hero__subtitle,
+  .wf-hero__actions,
+  .wf-hero__talent-note {
+    animation: none;
   }
 }

@@ -293,14 +293,16 @@ html.light .color-white {
   }
 }
 
-// styles.scss-e add koro
-button:not([role="switch"]),
-[role="button"],
-a.inline-flex,
-[role="tab"],
-[role="option"],
-[role="menuitem"] {
-  min-height: 44px;
+// styles.scss-e add koro (scoped to CRM routes)
+:where(app-root > :not(app-landing-page):not(app-blog):not(app-comparison):not(app-legal-page):not(app-workflow-detail)) {
+  button:not([role="switch"]),
+  [role="button"],
+  a.inline-flex,
+  [role="tab"],
+  [role="option"],
+  [role="menuitem"] {
+    min-height: 44px;
+  }
 }
 
 /* ===========================
@@ -349,10 +351,11 @@ html.light {
 }
 
 /* ===========================
-   Global Design System
-   Apply attractive styles to all pages
+   Global Design System (scoped to CRM routes)
+   Apply attractive styles to all CRM pages without bleeding into public landing pages
 =========================== */
 
+:where(app-root > :not(app-landing-page):not(app-blog):not(app-comparison):not(app-legal-page):not(app-workflow-detail)) {
 /* Universal Card Styles */
 .card,
 .card-block,
@@ -979,6 +982,7 @@ pre {
     box-shadow: 0 6px 16px rgba(243, 180, 22, 0.4);
   }
 }
+}
 
 /* Glassmorphism Effect */
 .glass {
@@ -1009,6 +1013,12 @@ html {
   scroll-behavior: smooth;
 }
 
+html:has(app-landing-page, app-blog, app-comparison, app-legal-page, app-workflow-detail),
+body:has(app-landing-page, app-blog, app-comparison, app-legal-page, app-workflow-detail) {
+  background: var(--wf-bg-canvas);
+  color: var(--wf-text-primary);
+}
+
 #top,
 #features,
 #dashboard-preview,
@@ -1037,15 +1047,21 @@ app-workflow-detail {
 
 .wf-reveal {
   opacity: 0;
-  transform: translateY(18px);
-  transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  transform: translateY(24px) scale(0.985);
+  transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: opacity, transform;
 
   &--visible {
     opacity: 1;
-    transform: translateY(0);
+    transform: translateY(0) scale(1);
   }
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 240ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .wf-defer-skeleton {
@@ -1121,6 +1137,11 @@ app-workflow-detail {
   }
 
   .wf-defer-skeleton__bar {
+    animation: none;
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
     animation: none;
   }
 }
