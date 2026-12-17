@@ -53,9 +53,33 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/blog/blog').then((m) => m.Blog),
   },
   {
+    path: 'blog/:slug',
+    loadComponent: () => import('./pages/blog/blog').then((m) => m.Blog),
+  },
+  {
     path: 'compare',
+    redirectTo: 'compare/vsStudioNinja',
+    pathMatch: 'full',
+  },
+  {
+    path: 'compare/:slug',
     loadComponent: () =>
       import('./pages/comparison/comparison').then((m) => m.Comparison),
+  },
+  {
+    path: 'vsstudioninja',
+    redirectTo: 'compare/vsStudioNinja',
+    pathMatch: 'full',
+  },
+  {
+    path: 'vsrundown',
+    redirectTo: 'compare/vsRundown',
+    pathMatch: 'full',
+  },
+  {
+    path: 'vsexcel',
+    redirectTo: 'compare/vsExcel',
+    pathMatch: 'full',
   },
   {
     path: 'comparisons',

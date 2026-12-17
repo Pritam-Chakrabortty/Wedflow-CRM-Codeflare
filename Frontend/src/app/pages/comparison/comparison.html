@@ -9,8 +9,12 @@
             <a class="wf-breadcrumb__link" routerLink="/">Home</a>
             <span class="wf-breadcrumb__sep" aria-hidden="true">/</span>
           </li>
+          <li class="wf-breadcrumb__item">
+            <a class="wf-breadcrumb__link" routerLink="/compare/vsStudioNinja">Compare</a>
+            <span class="wf-breadcrumb__sep" aria-hidden="true">/</span>
+          </li>
           <li class="wf-breadcrumb__item" aria-current="page">
-            <span class="wf-breadcrumb__current">Comparison</span>
+            <span class="wf-breadcrumb__current">{{ currentComparison().label }}</span>
           </li>
         </ol>
       </nav>
