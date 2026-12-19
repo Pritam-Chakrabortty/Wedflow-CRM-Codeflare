@@ -132,6 +132,27 @@ export class Dashboard implements OnInit {
   // ----- Charts state -----
   trendRange = signal<'6M' | '12M'>('6M');
   hoveredMonthIndex = signal<number | null>(null);
+  hoveredSliceIndex = signal<number | null>(null);
+
+  hoveredMonthPoint = computed(() => {
+    const idx = this.hoveredMonthIndex();
+    if (idx === null) return null;
+    return this.trendGeometry().points[idx] ?? null;
+  });
+
+  totalStatusCount = computed(() =>
+    this.statusCounts().reduce((sum, item) => sum + item.count, 0)
+  );
+
+  hoveredSliceInfo = computed(() => {
+    const idx = this.hoveredSliceIndex();
+    if (idx === null) return null;
+    const item = this.statusCounts()[idx];
+    if (!item) return null;
+    const total = this.totalStatusCount() || 1;
+    const pct = Math.round((item.count / total) * 100);
+    return { ...item, pct };
+  });
 
   private readonly defaultMonthlyData: MonthlyPoint[] = [
     { month: 'Jan', revenue: 32000, bookings: 3, collected: 28000, pending: 4000 },

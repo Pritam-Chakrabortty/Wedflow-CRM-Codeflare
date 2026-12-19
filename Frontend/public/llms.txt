@@ -27,7 +27,9 @@
 - [Reusable Packages & Automated Emails](/workflow/packages-automation): Day-wise crew templates, payment schedules, and call-sheet emails.
 - [Crew Assignment Board & Marketplace](/workflow/crew-marketplace): Per-stage crew tracking and freelance talent requests.
 - [Team Roles, Email OTP & Storage Delivery](/workflow/roles-storage): Passwordless OTP access and Raw-to-Deep Archive storage.
-- [Platform Comparison](/compare): Side-by-side comparison vs Studio Ninja, Rundown.pro, and Excel & WhatsApp.
+- [Platform Comparison — vs Studio Ninja](/compare/vsStudioNinja): Side-by-side comparison vs Studio Ninja.
+- [Platform Comparison — vs Rundown.pro](/compare/vsRundown): Side-by-side comparison vs Rundown.pro.
+- [Platform Comparison — vs Excel & WhatsApp](/compare/vsExcel): Side-by-side comparison vs manual Excel & WhatsApp workflows.
 - [Studio Journal / Blog](/blog): Guides for wedding photography and cinematography studio operations.
 - [Terms of Service](/terms-of-service)
 - [Privacy Policy](/privacy-policy)
@@ -36,4 +38,3 @@
 ## Contact
 - Company: MAHAKARSHAN TECHNOLOGIES
 - Email: hello@wedflowcrm.com
-- Phone: +91 7980510164
