@@ -1,25 +1,6 @@
 import { Routes } from '@angular/router';
 import { LandingPage } from './pages/landing-page/landing-page';
-import { Login } from './pages/login/login';
-import { VerifyOtp } from './pages/verify-otp/verify-otp';
-import { FreelancerLogin } from './pages/freelancer-login/freelancer-login';
-import { FreelancerRegister } from './pages/freelancer-register/freelancer-register';
-import { Dashboard } from './pages/dashboard/dashboard';
 import { DashboardShell } from './pages/dashboard-shell/dashboard-shell';
-import { Packages } from './pages/packages/packages';
-import { Clients } from './pages/clients/clients';
-import { UserManagement } from './pages/user-management/user-management';
-import { Bookings } from './pages/bookings/bookings';
-import { BookingDetail } from './pages/bookings/booking-detail/booking-detail';
-import { CrewAssign } from './pages/crew-assign/crew-assign';
-import { Marketplace } from './pages/marketplace/marketplace';
-import { Storage } from './pages/storage/storage';
-import { Equipment } from './pages/equipment-page/equipment-page';
-import { WorkflowBoard } from './pages/workflow-board/workflow-board';
-import { Production } from './pages/production/production';
-import { Settings } from './pages/settings/settings';
-import { Gallery } from './pages/gallery/gallery';
-import { Delivery } from './pages/delivery/delivery';
 
 export const routes: Routes = [
   {
@@ -29,19 +10,21 @@ export const routes: Routes = [
   },
   {
     path: 'login',
-    component: Login,
+    loadComponent: () => import('./pages/login/login').then((m) => m.Login),
   },
   {
     path: 'verify-otp',
-    component: VerifyOtp,
+    loadComponent: () => import('./pages/verify-otp/verify-otp').then((m) => m.VerifyOtp),
   },
   {
     path: 'freelancerlogin',
-    component: FreelancerLogin,
+    loadComponent: () =>
+      import('./pages/freelancer-login/freelancer-login').then((m) => m.FreelancerLogin),
   },
   {
     path: 'freelancer-register',
-    component: FreelancerRegister,
+    loadComponent: () =>
+      import('./pages/freelancer-register/freelancer-register').then((m) => m.FreelancerRegister),
   },
   {
     path: 'workflow/:slug',
@@ -111,21 +94,70 @@ export const routes: Routes = [
     path: '',
     component: DashboardShell,
     children: [
-      { path: 'dashboard', component: Dashboard },
-      { path: 'packages', component: Packages },
-      { path: 'clients', component: Clients },
-      { path: 'users', component: UserManagement },
-      { path: 'bookings', component: Bookings },
-      { path: 'bookings/:id', component: BookingDetail },
-      { path: 'crew-assignments', component: CrewAssign },
-      { path: 'marketplace', component: Marketplace },
-      { path: 'storage', component: Storage },
-      { path: 'gallery/:bookingId', component: Gallery },
-      { path: 'delivery/:bookingId', component: Delivery },
-      { path: 'equipment', component: Equipment },
-      { path: 'workflow-board', component: WorkflowBoard },
-      { path: 'production', component: Production },
-      { path: 'settings', component: Settings },
+      {
+        path: 'dashboard',
+        loadComponent: () => import('./pages/dashboard/dashboard').then((m) => m.Dashboard),
+      },
+      {
+        path: 'packages',
+        loadComponent: () => import('./pages/packages/packages').then((m) => m.Packages),
+      },
+      {
+        path: 'clients',
+        loadComponent: () => import('./pages/clients/clients').then((m) => m.Clients),
+      },
+      {
+        path: 'users',
+        loadComponent: () =>
+          import('./pages/user-management/user-management').then((m) => m.UserManagement),
+      },
+      {
+        path: 'bookings',
+        loadComponent: () => import('./pages/bookings/bookings').then((m) => m.Bookings),
+      },
+      {
+        path: 'bookings/:id',
+        loadComponent: () =>
+          import('./pages/bookings/booking-detail/booking-detail').then((m) => m.BookingDetail),
+      },
+      {
+        path: 'crew-assignments',
+        loadComponent: () => import('./pages/crew-assign/crew-assign').then((m) => m.CrewAssign),
+      },
+      {
+        path: 'marketplace',
+        loadComponent: () => import('./pages/marketplace/marketplace').then((m) => m.Marketplace),
+      },
+      {
+        path: 'storage',
+        loadComponent: () => import('./pages/storage/storage').then((m) => m.Storage),
+      },
+      {
+        path: 'gallery/:bookingId',
+        loadComponent: () => import('./pages/gallery/gallery').then((m) => m.Gallery),
+      },
+      {
+        path: 'delivery/:bookingId',
+        loadComponent: () => import('./pages/delivery/delivery').then((m) => m.Delivery),
+      },
+      {
+        path: 'equipment',
+        loadComponent: () =>
+          import('./pages/equipment-page/equipment-page').then((m) => m.Equipment),
+      },
+      {
+        path: 'workflow-board',
+        loadComponent: () =>
+          import('./pages/workflow-board/workflow-board').then((m) => m.WorkflowBoard),
+      },
+      {
+        path: 'production',
+        loadComponent: () => import('./pages/production/production').then((m) => m.Production),
+      },
+      {
+        path: 'settings',
+        loadComponent: () => import('./pages/settings/settings').then((m) => m.Settings),
+      },
     ],
   },
 ];

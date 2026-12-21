@@ -1,597 +1,456 @@
-<div class="wf-dash">
-  <!-- Top Header + Quick Actions + Notification Bell -->
-  <header class="wf-dash__header">
-    <div class="wf-dash__title-group">
-      <h1 class="wf-dash__title">Dashboard</h1>
-      <p class="wf-dash__subtitle">Live studio overview. Data refreshes every 60 seconds.</p>
+<section class="wf-page wf-dashboard">
+  <!-- ======================= Header ======================= -->
+  <header class="wf-page-header">
+    <div>
+      <h1 class="wf-page-title">{{ greeting() }}, {{ userName() }}</h1>
+      <p class="wf-page-subtitle">
+        Wedding Studio &middot; Here's what's happening across your business.
+      </p>
     </div>
 
-    <div class="wf-dash__toolbar">
-      <nav class="wf-dash__quick-actions" aria-label="Quick actions">
-        <a routerLink="/bookings" class="wf-dash__action-pill wf-dash__action-pill--primary">
-          New booking
-        </a>
-        <a routerLink="/crew-assignments" class="wf-dash__action-pill">Assign crew</a>
-        <a routerLink="/equipment" class="wf-dash__action-pill">Check out gear</a>
-        <a routerLink="/production" class="wf-dash__action-pill">Production pipeline</a>
-      </nav>
+    <div class="wf-dashboard__actions">
+      <div class="wf-range" role="group" aria-label="Date range">
+        @for (r of ranges; track r.id) {
+          <button
+            type="button"
+            class="wf-range__btn"
+            [class.wf-range__btn--active]="range() === r.id"
+            (click)="setRange(r.id)"
+            [attr.aria-pressed]="range() === r.id"
+          >
+            {{ r.label }}
+          </button>
+        }
+      </div>
 
-      <!-- Notification Bell Button & Dropdown -->
-      <div class="wf-dash__notif-wrap">
+      <!-- Notification Bell -->
+      <div class="wf-notif-wrap">
         <button
           type="button"
-          class="wf-dash__notif-btn"
+          class="wf-notif-btn"
           (click)="toggleNotificationDropdown()"
           aria-label="View attention notifications"
           [class.has-unread]="totalAttentionCount() > 0"
         >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="18"
-            height="18"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
+            fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path>
             <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path>
           </svg>
-          <span class="wf-dash__notif-badge" *ngIf="!isLoadingSummary() && totalAttentionCount() > 0">
-            {{ totalAttentionCount() }}
-          </span>
+          @if (totalAttentionCount() > 0) {
+            <span class="wf-notif-badge">{{ totalAttentionCount() }}</span>
+          }
         </button>
 
-        <div
-          class="wf-dash__notif-backdrop"
-          *ngIf="showNotificationDropdown()"
-          (click)="closeNotificationDropdown()"
-        ></div>
-
-        <div class="wf-dash__notif-dropdown" *ngIf="showNotificationDropdown()">
-          <div class="wf-dash__notif-head">
-            <span class="wf-dash__notif-title">Attention needed</span>
-            <button
-              type="button"
-              class="wf-dash__notif-close"
-              (click)="closeNotificationDropdown()"
-              aria-label="Close notifications"
-            >
-              &times;
-            </button>
-          </div>
-
-          <div class="wf-dash__notif-body">
-            <ng-container *ngIf="!isLoadingSummary()">
-              <div class="wf-dash__notif-item">
-                <div class="wf-dash__notif-dot wf-dash__notif-dot--crew"></div>
-                <div class="wf-dash__notif-content">
+        @if (showNotificationDropdown()) {
+          <div class="wf-notif-backdrop" (click)="closeNotificationDropdown()"></div>
+          <div class="wf-notif-dropdown">
+            <div class="wf-notif-head">
+              <span>Attention needed</span>
+              <button type="button" (click)="closeNotificationDropdown()" aria-label="Close">&times;</button>
+            </div>
+            <div class="wf-notif-body">
+              <div class="wf-notif-item">
+                <span class="wf-notif-dot wf-notif-dot--sage"></span>
+                <div>
                   <p>{{ bookingsNeedingCrew() }} booking(s) need crew assignment.</p>
-                  <a routerLink="/crew-assignments" (click)="closeNotificationDropdown()">
-                    Open crew board &rarr;
-                  </a>
+                  <a routerLink="/crew-assignments" (click)="closeNotificationDropdown()">Open crew board &rarr;</a>
                 </div>
               </div>
-
-              <div class="wf-dash__notif-item">
-                <div class="wf-dash__notif-dot wf-dash__notif-dot--pay"></div>
-                <div class="wf-dash__notif-content">
+              <div class="wf-notif-item">
+                <span class="wf-notif-dot wf-notif-dot--champagne"></span>
+                <div>
                   <p>{{ paymentsNeedingFollowUp() }} payment item(s) need follow-up.</p>
-                  <a routerLink="/bookings" (click)="closeNotificationDropdown()">
-                    Open bookings &rarr;
-                  </a>
+                  <a routerLink="/bookings" (click)="closeNotificationDropdown()">Open bookings &rarr;</a>
                 </div>
               </div>
-
-              <div *ngIf="totalAttentionCount() === 0" class="wf-dash__notif-empty">
-                Everything is up to date! No immediate attention needed.
-              </div>
-            </ng-container>
+            </div>
           </div>
-        </div>
+        }
       </div>
+
+      <a routerLink="/bookings" class="wf-btn wf-btn--primary">
+        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24"
+          fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M5 12h14"></path>
+          <path d="M12 5v14"></path>
+        </svg>
+        New booking
+      </a>
     </div>
   </header>
 
-  <!-- Row 1: 4 Stat Cards -->
-  <section class="wf-dash__stats" aria-label="Key studio metrics">
-    <a
-      [routerLink]="card.link"
-      class="wf-dash__stat-card"
-      [class.wf-dash__stat-card--highlighted]="card.highlighted"
-      *ngFor="let card of statCards()"
-    >
-      <span class="wf-dash__stat-label">{{ card.label }}</span>
-      <strong
-        class="wf-dash__stat-value"
-        [class.wf-dash__stat-value--gold]="card.tone === 'gold'"
-        [class.wf-dash__stat-value--danger]="card.tone === 'danger'"
-      >
-        {{ card.value }}
-      </strong>
-      <span class="wf-dash__stat-sub">
-        <span class="wf-dash__stat-trend" *ngIf="card.trendText">{{ card.trendText }}</span>
-        <span *ngIf="card.trendText"> &middot; </span>
-        {{ card.subtext }}
-      </span>
-    </a>
-  </section>
+  <!-- ======================= 6 KPI Cards ======================= -->
+  <div class="wf-kpi-grid">
+    @for (kpi of kpis(); track kpi.id) {
+      <a [routerLink]="kpi.link" class="wf-card wf-stat-card">
+        <div class="wf-stat-card__top">
+          <span class="wf-stat-card__icon" aria-hidden="true">
+            @switch (kpi.icon) {
+              @case ('wallet') {
+                <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>
+              }
+              @case ('calendar-check') {
+                <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/><path d="m9 16 2 2 4-4"/></svg>
+              }
+              @case ('folder') {
+                <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>
+              }
+              @case ('credit-card') {
+                <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
+              }
+              @case ('users') {
+                <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              }
+              @default {
+                <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg>
+              }
+            }
+          </span>
+          @if (kpi.delta !== 0) {
+            <span
+              class="wf-stat-card__delta"
+              [class.wf-stat-card__delta--pos]="kpi.delta > 0"
+              [class.wf-stat-card__delta--neg]="kpi.delta < 0"
+            >
+              {{ kpi.delta > 0 ? '+' : '' }}{{ kpi.delta }}%
+            </span>
+          }
+        </div>
+        <strong class="wf-stat-card__value">{{ kpi.value }}</strong>
+        <span class="wf-stat-card__label">{{ kpi.label }}</span>
+        <small class="wf-stat-card__sub">{{ kpi.deltaLabel }}</small>
+      </a>
+    }
+  </div>
 
-  <!-- Row 2: Revenue Trend + Bookings by Status -->
-  <section class="wf-dash__analytics-row">
-    <!-- Left: Revenue Trend Combo Chart -->
-    <article class="wf-dash__card">
-      <div class="wf-dash__card-head">
+  <!-- ======================= Charts row 1 ======================= -->
+  <div class="wf-grid wf-grid--main">
+    <article class="wf-card wf-panel">
+      <header class="wf-panel__head">
         <div>
-          <h2 class="wf-dash__card-title">Revenue trend</h2>
-          <p class="wf-dash__card-sub">Monthly revenue and number of bookings</p>
+          <h2>Revenue trend</h2>
+          <p class="wf-panel__sub">
+            {{ range() === '7d' ? 'Daily' : range() === '30d' ? 'Monthly' : 'Yearly' }} revenue &middot; AED
+          </p>
         </div>
-        <div class="wf-dash__range-toggle" role="group" aria-label="Revenue trend range">
-          <button
-            type="button"
-            class="wf-dash__range-btn"
-            [class.wf-dash__range-btn--active]="trendRange() === '6M'"
-            (click)="setTrendRange('6M')"
-          >
-            6M
-          </button>
-          <button
-            type="button"
-            class="wf-dash__range-btn"
-            [class.wf-dash__range-btn--active]="trendRange() === '12M'"
-            (click)="setTrendRange('12M')"
-          >
-            12M
-          </button>
-        </div>
-      </div>
-
-      <div class="wf-dash__chart-box">
-        @if (hoveredMonthPoint(); as pt) {
-          <div class="wf-dash__chart-tooltip" role="status">
-            <strong>{{ pt.month }}</strong>
-            <span>₹{{ pt.revenue.toLocaleString('en-IN') }}</span>
-            <span>&middot; {{ pt.bookings }} bookings</span>
+        @if (hoveredRevPoint(); as pt) {
+          <div class="wf-chart-tooltip">
+            <strong>{{ pt.label }}:</strong> ₹{{ pt.value.toLocaleString('en-IN') }}
           </div>
         }
+      </header>
 
-        <svg viewBox="0 0 560 190" class="wf-dash__svg" role="img" aria-label="Monthly revenue and bookings chart">
+      <div class="wf-chart-wrap">
+        <svg viewBox="0 0 620 230" class="wf-svg-chart" role="img" aria-label="Revenue trend chart">
           <defs>
-            <linearGradient id="wfRevAreaGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#a17015" stop-opacity="0.28" />
-              <stop offset="100%" stop-color="#a17015" stop-opacity="0.02" />
+            <linearGradient id="wfSageArea" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#7d8f69" stop-opacity="0.2" />
+              <stop offset="100%" stop-color="#7d8f69" stop-opacity="0.01" />
             </linearGradient>
           </defs>
 
-          <!-- Horizontal gridlines -->
-          @for (tick of trendGeometry().yTicks; track tick.label) {
+          @for (t of revenueGeometry().yTicks; track t.label) {
             <line
-              [attr.x1]="trendGeometry().padLeft"
-              [attr.x2]="trendGeometry().rightEdge"
-              [attr.y1]="tick.y"
-              [attr.y2]="tick.y"
-              stroke="var(--wf-chart-grid, #ebe7de)"
+              [attr.x1]="revenueGeometry().padLeft"
+              [attr.x2]="revenueGeometry().rightEdge"
+              [attr.y1]="t.y"
+              [attr.y2]="t.y"
+              stroke="var(--wf-chart-grid, #ece7db)"
               stroke-width="1"
             />
-            <text
-              [attr.x]="trendGeometry().padLeft - 8"
-              [attr.y]="tick.y + 3"
-              text-anchor="end"
-              class="wf-dash__axis-text"
-            >
-              {{ tick.label }}
+            <text [attr.x]="revenueGeometry().padLeft - 8" [attr.y]="t.y + 4" text-anchor="end" class="wf-axis-text">
+              {{ t.label }}
             </text>
           }
 
-          <!-- Base line -->
-          <line
-            [attr.x1]="trendGeometry().padLeft"
-            [attr.x2]="trendGeometry().rightEdge"
-            [attr.y1]="trendGeometry().baseLine"
-            [attr.y2]="trendGeometry().baseLine"
-            stroke="var(--wf-chart-base, #e0dbd0)"
-            stroke-width="1"
-          />
-
-          <!-- Area fill -->
-          <path [attr.d]="trendGeometry().areaPath" fill="url(#wfRevAreaGrad)" />
-
-          <!-- Bookings bars -->
-          @for (pt of trendGeometry().points; track pt.month; let i = $index) {
-            <rect
-              [attr.x]="pt.x - pt.barW / 2"
-              [attr.y]="pt.yBar"
-              [attr.width]="pt.barW"
-              [attr.height]="pt.barH"
-              rx="3"
-              fill="#7c98ab"
-              [attr.opacity]="hoveredMonthIndex() === i ? 1 : 0.82"
-              class="wf-dash__chart-interactive"
-              (mouseenter)="hoveredMonthIndex.set(i)"
-              (mouseleave)="hoveredMonthIndex.set(null)"
-            />
-          }
-
-          <!-- Hover guide line -->
-          @if (hoveredMonthPoint(); as pt) {
-            <line
-              [attr.x1]="pt.x"
-              [attr.x2]="pt.x"
-              y1="14"
-              [attr.y2]="trendGeometry().baseLine"
-              stroke="var(--wf-accent, #a17015)"
-              stroke-width="1"
-              stroke-dasharray="3 3"
-              opacity="0.55"
-            />
-          }
-
-          <!-- Smooth revenue line -->
+          <path [attr.d]="revenueGeometry().areaPath" fill="url(#wfSageArea)" />
           <path
-            [attr.d]="trendGeometry().linePath"
+            [attr.d]="revenueGeometry().linePath"
             fill="none"
-            stroke="var(--wf-accent, #a17015)"
-            stroke-width="2.25"
+            stroke="#7d8f69"
+            stroke-width="2.5"
             stroke-linecap="round"
           />
 
-          <!-- Data points + X labels -->
-          @for (pt of trendGeometry().points; track pt.month; let i = $index) {
+          @if (hoveredRevPoint(); as pt) {
+            <line
+              [attr.x1]="pt.x"
+              [attr.x2]="pt.x"
+              y1="16"
+              [attr.y2]="revenueGeometry().baseLine"
+              stroke="#7d8f69"
+              stroke-dasharray="3 3"
+              opacity="0.5"
+            />
+          }
+
+          @for (pt of revenueGeometry().pts; track pt.label; let i = $index) {
             <circle
               [attr.cx]="pt.x"
-              [attr.cy]="pt.yRev"
-              [attr.r]="hoveredMonthIndex() === i ? 5.5 : 3.4"
-              fill="var(--wf-accent, #a17015)"
-              stroke="var(--wf-bg-surface, #ffffff)"
-              stroke-width="1.5"
-              class="wf-dash__chart-interactive"
-              (mouseenter)="hoveredMonthIndex.set(i)"
-              (mouseleave)="hoveredMonthIndex.set(null)"
+              [attr.cy]="pt.y"
+              [attr.r]="hoveredRevIdx() === i ? 6 : 3.5"
+              fill="#7d8f69"
+              stroke="#ffffff"
+              stroke-width="2"
+              class="wf-interactive"
+              (mouseenter)="hoveredRevIdx.set(i)"
+              (mouseleave)="hoveredRevIdx.set(null)"
             />
-            <text
-              [attr.x]="pt.x"
-              [attr.y]="182"
-              text-anchor="middle"
-              class="wf-dash__axis-text"
-            >
-              {{ pt.month }}
+            <text [attr.x]="pt.x" y="220" text-anchor="middle" class="wf-axis-text">
+              {{ pt.label }}
             </text>
           }
         </svg>
-
-        <div class="wf-dash__legend">
-          <span class="wf-dash__legend-item">
-            <span class="wf-dash__legend-dot wf-dash__legend-dot--gold"></span>
-            Revenue (₹)
-          </span>
-          <span class="wf-dash__legend-item">
-            <span class="wf-dash__legend-dot wf-dash__legend-dot--slate"></span>
-            Bookings
-          </span>
-        </div>
       </div>
     </article>
 
-    <!-- Right: Bookings by Status Donut -->
-    <article class="wf-dash__card">
-      <div class="wf-dash__card-head">
+    <article class="wf-card wf-panel">
+      <header class="wf-panel__head">
         <div>
-          <h2 class="wf-dash__card-title">Bookings by status</h2>
-          <p class="wf-dash__card-sub">All bookings this year</p>
+          <h2>Booking status</h2>
+          <p class="wf-panel__sub">All bookings this period</p>
         </div>
-      </div>
+      </header>
 
-      <div class="wf-dash__donut-wrap">
-        <div class="wf-dash__donut-stage">
-          <svg viewBox="0 0 140 140" class="wf-dash__donut-svg" role="img" aria-label="Bookings by status donut chart">
+      <div class="wf-donut-wrap">
+        <div class="wf-donut-stage">
+          <svg viewBox="0 0 140 140" class="wf-donut-svg" role="img" aria-label="Booking status doughnut chart">
             <g transform="rotate(-90 70 70)">
-              @for (slice of donutSlices(); track slice.label; let i = $index) {
+              @for (s of statusSlices(); track s.label; let i = $index) {
                 <circle
                   cx="70"
                   cy="70"
                   r="52"
                   fill="none"
-                  [attr.stroke]="slice.color"
-                  [attr.stroke-width]="hoveredSliceIndex() === i ? 22 : 18"
-                  [attr.stroke-dasharray]="slice.dashArray"
-                  [attr.stroke-dashoffset]="slice.dashOffset"
-                  class="wf-dash__chart-interactive"
-                  (mouseenter)="hoveredSliceIndex.set(i)"
-                  (mouseleave)="hoveredSliceIndex.set(null)"
+                  [attr.stroke]="s.color"
+                  [attr.stroke-width]="hoveredSliceIdx() === i ? 22 : 18"
+                  [attr.stroke-dasharray]="s.dashArray"
+                  [attr.stroke-dashoffset]="s.dashOffset"
+                  class="wf-interactive"
+                  (mouseenter)="hoveredSliceIdx.set(i)"
+                  (mouseleave)="hoveredSliceIdx.set(null)"
                 />
               }
             </g>
           </svg>
-          <div class="wf-dash__donut-center">
-            @if (hoveredSliceInfo(); as info) {
-              <strong>{{ info.count }}</strong>
-              <span>{{ info.label }} ({{ info.pct }}%)</span>
+          <div class="wf-status-total">
+            @if (hoveredSlice(); as hs) {
+              <strong>{{ hs.value }}</strong>
+              <span>{{ hs.label }} ({{ hs.pct }}%)</span>
             } @else {
-              <strong>{{ totalStatusCount() }}</strong>
-              <span>Total</span>
+              <strong>{{ totalBookingsStatus() }}</strong>
+              <span>total bookings</span>
             }
           </div>
         </div>
 
-        <div class="wf-dash__legend wf-dash__legend--wrap">
-          @for (item of statusCounts(); track item.label; let i = $index) {
-            <span
-              class="wf-dash__legend-item wf-dash__chart-interactive"
-              (mouseenter)="hoveredSliceIndex.set(i)"
-              (mouseleave)="hoveredSliceIndex.set(null)"
+        <ul class="wf-status-legend">
+          @for (s of statusRaw(); track s.label; let i = $index) {
+            <li
+              class="wf-interactive"
+              (mouseenter)="hoveredSliceIdx.set(i)"
+              (mouseleave)="hoveredSliceIdx.set(null)"
             >
-              <span class="wf-dash__legend-dot" [style.background-color]="item.color"></span>
-              {{ item.label }} ({{ item.count }})
-            </span>
+              <span class="wf-legend-dot" [style.background]="s.color"></span>
+              <span>{{ s.label }}</span>
+            </li>
           }
-        </div>
+        </ul>
       </div>
     </article>
-  </section>
+  </div>
 
-  <!-- Row 3: Event Calendar + Selected Date & Crew Utilisation -->
-  <section class="wf-dash__two-col">
-    <!-- Left: Event Calendar -->
-    <article class="wf-dash__card" cdkDropListGroup>
-      <div class="wf-dash__card-head">
+  <!-- ======================= Charts row 2 ======================= -->
+  <div class="wf-grid wf-grid--secondary">
+    <article class="wf-card wf-panel">
+      <header class="wf-panel__head">
         <div>
-          <h2 class="wf-dash__card-title">Event calendar</h2>
-          <p class="wf-dash__card-sub">Select a day to see its events.</p>
+          <h2>Monthly bookings</h2>
+          <p class="wf-panel__sub">Last 6 months</p>
         </div>
-      </div>
-
-      <div class="wf-dash__cal-bar">
-        <div class="wf-dash__cal-nav">
-          <button type="button" class="wf-dash__cal-arrow" (click)="prevMonth()" aria-label="Previous month">
-            &lsaquo;
-          </button>
-          <span class="wf-dash__cal-month">{{ monthLabel() }} {{ yearLabel() }}</span>
-          <button type="button" class="wf-dash__cal-arrow" (click)="nextMonth()" aria-label="Next month">
-            &rsaquo;
-          </button>
-        </div>
-        <button type="button" class="wf-dash__today-btn" (click)="goToToday()">Today</button>
-      </div>
-
-      <div class="wf-dash__cal-weekdays">
-        @for (wd of weekDays; track wd) {
-          <span>{{ wd }}</span>
-        }
-      </div>
-
-      <div class="wf-dash__cal-grid">
-        @for (day of calendarDays(); track trackDay($index, day)) {
-          <div
-            class="wf-dash__cal-cell"
-            [class.wf-dash__cal-cell--other]="isOtherMonth(day)"
-            [class.wf-dash__cal-cell--selected]="isSelected(day)"
-            [class.wf-dash__cal-cell--today]="isToday(day)"
-            cdkDropList
-            [cdkDropListData]="day"
-            (cdkDropListDropped)="onEventDrop($event, day)"
-            (click)="selectDay(day)"
-          >
-            <span class="wf-dash__cal-num">{{ day.date }}</span>
-
-            @if (day.events.length > 0) {
-              <div class="wf-dash__cal-dots" aria-hidden="true">
-                @if (hasAssignedEvent(day)) {
-                  <span class="wf-dash__cal-dot wf-dash__cal-dot--event"></span>
-                }
-                @if (hasCrewNeeded(day)) {
-                  <span class="wf-dash__cal-dot wf-dash__cal-dot--crew"></span>
-                }
-              </div>
-
-              <div class="wf-dash__cal-drag-chip" *ngFor="let ev of day.events; trackBy: trackEvent" cdkDrag [cdkDragData]="ev">
-              </div>
-            }
+        @if (hoveredBarIdx() !== null) {
+          <div class="wf-chart-tooltip">
+            <strong>{{ monthlyBookings()[hoveredBarIdx()!].label }}:</strong>
+            {{ monthlyBookings()[hoveredBarIdx()!].value }} bookings
           </div>
         }
-      </div>
+      </header>
 
-      <div class="wf-dash__legend wf-dash__legend--left">
-        <span class="wf-dash__legend-item">
-          <span class="wf-dash__legend-dot wf-dash__legend-dot--gold"></span>
-          Event
-        </span>
-        <span class="wf-dash__legend-item">
-          <span class="wf-dash__legend-dot wf-dash__legend-dot--blue"></span>
-          Crew needed
-        </span>
-      </div>
-    </article>
-
-    <!-- Right: Selected Date + Crew Utilisation -->
-    <article class="wf-dash__card wf-dash__day-panel">
-      <div class="wf-dash__day-header">
-        <h2 class="wf-dash__card-title">{{ selectedDateFormatted() }}</h2>
-        <p class="wf-dash__card-sub">{{ selectedDateEvents().length }} bookings</p>
-      </div>
-
-      @if (selectedDateEvents().length === 0) {
-        <div class="wf-dash__empty-day">
-          No events on this date. Add a booking to get started.
-        </div>
-      } @else {
-        <div class="wf-dash__day-events">
-          @for (ev of selectedDateEvents(); track ev.eventId) {
-            <a [routerLink]="['/bookings', ev.id]" class="wf-dash__day-event-row">
-              <div>
-                <strong>{{ ev.name }}</strong>
-                <span>{{ ev.packageName }} &middot; {{ ev.location || 'Venue TBD' }}</span>
-              </div>
-              <span
-                class="wf-dash__pill-tag"
-                [class.wf-dash__pill-tag--warn]="ev.needsCrew"
-              >
-                {{ ev.needsCrew ? 'Crew needed' : 'Assigned' }}
-              </span>
-            </a>
-          }
-        </div>
-      }
-
-      <div class="wf-dash__util-section">
-        <h3 class="wf-dash__util-title">Crew utilisation</h3>
-        <p class="wf-dash__card-sub">Share of working days booked</p>
-
-        <div class="wf-dash__util-list">
-          @for (row of crewUtilisation(); track row.label) {
-            <div class="wf-dash__util-row">
-              <span class="wf-dash__util-label">{{ row.label }}</span>
-              <div class="wf-dash__util-track">
-                <div class="wf-dash__util-fill" [style.width.%]="row.pct"></div>
-              </div>
-            </div>
-          }
-        </div>
-
-        <div class="wf-dash__util-scale">
-          <span>0%</span>
-          <span>20%</span>
-          <span>40%</span>
-          <span>60%</span>
-          <span>80%</span>
-          <span>100%</span>
-        </div>
-      </div>
-    </article>
-  </section>
-
-  <!-- Row 4: Revenue by Client + Collected vs Pending -->
-  <section class="wf-dash__two-col">
-    <!-- Left: Revenue by Client -->
-    <article class="wf-dash__card">
-      <div class="wf-dash__card-head">
-        <div>
-          <h2 class="wf-dash__card-title">Revenue by client</h2>
-          <p class="wf-dash__card-sub">Top clients this year</p>
-        </div>
-      </div>
-
-      <div class="wf-dash__hbar-list">
-        @for (client of clientRevenueBars(); track client.name) {
-          <div class="wf-dash__hbar-row">
-            <span class="wf-dash__hbar-label">{{ client.name }}</span>
-            <div class="wf-dash__hbar-track">
+      <div class="wf-bar-chart">
+        @for (b of monthlyBookings(); track b.label; let i = $index) {
+          <div
+            class="wf-bar-col wf-interactive"
+            (mouseenter)="hoveredBarIdx.set(i)"
+            (mouseleave)="hoveredBarIdx.set(null)"
+          >
+            <div class="wf-bar-track">
               <div
-                class="wf-dash__hbar-fill"
-                [style.width.%]="client.widthPct"
-                [title]="'₹' + client.amount.toLocaleString('en-IN')"
+                class="wf-bar-fill"
+                [style.height.%]="(b.value / maxMonthlyBooking()) * 100"
               ></div>
             </div>
+            <span class="wf-bar-label">{{ b.label }}</span>
           </div>
         }
       </div>
-
-      <div class="wf-dash__hbar-scale">
-        <span>₹0k</span>
-        <span>₹10k</span>
-        <span>₹20k</span>
-        <span>₹30k</span>
-        <span>₹35k</span>
-      </div>
     </article>
 
-    <!-- Right: Collected vs Pending -->
-    <article class="wf-dash__card">
-      <div class="wf-dash__card-head">
+    <article class="wf-card wf-panel">
+      <header class="wf-panel__head">
         <div>
-          <h2 class="wf-dash__card-title">Collected vs pending</h2>
-          <p class="wf-dash__card-sub">Payments by month</p>
+          <h2>Business performance</h2>
+          <p class="wf-panel__sub">Revenue by category</p>
         </div>
-      </div>
+      </header>
 
-      <div class="wf-dash__stacked-wrap">
-        <div class="wf-dash__stacked-bars">
-          @for (pt of visibleMonthlySeries(); track pt.month) {
-            <div class="wf-dash__stacked-col">
-              <div class="wf-dash__stacked-track">
-                <div
-                  class="wf-dash__stacked-pending"
-                  [style.height.%]="(pt.pending / 80000) * 100"
-                  [title]="'Pending: ₹' + pt.pending.toLocaleString('en-IN')"
-                ></div>
-                <div
-                  class="wf-dash__stacked-collected"
-                  [style.height.%]="(pt.collected / 80000) * 100"
-                  [title]="'Collected: ₹' + pt.collected.toLocaleString('en-IN')"
-                ></div>
-              </div>
-              <span class="wf-dash__stacked-label">{{ pt.month }}</span>
-            </div>
-          }
-        </div>
-
-        <div class="wf-dash__legend">
-          <span class="wf-dash__legend-item">
-            <span class="wf-dash__legend-dot wf-dash__legend-dot--gold"></span>
-            Collected
-          </span>
-          <span class="wf-dash__legend-item">
-            <span class="wf-dash__legend-dot wf-dash__legend-dot--slate"></span>
-            Pending
-          </span>
-        </div>
-      </div>
+      <ul class="wf-perf-list">
+        @for (cat of categoryPerformance(); track cat.label) {
+          <li class="wf-perf-item">
+            <span class="wf-perf-item__label">
+              <span class="wf-perf-item__dot" [style.background]="cat.color"></span>
+              {{ cat.label }}
+            </span>
+            <span class="wf-perf-item__bar">
+              <span
+                class="wf-perf-item__fill"
+                [style.width.%]="(cat.value / maxCategoryValue()) * 100"
+                [style.background]="cat.color"
+              ></span>
+            </span>
+            <span class="wf-perf-item__value">AED {{ (cat.value / 1000).toFixed(1) }}k</span>
+          </li>
+        }
+      </ul>
     </article>
-  </section>
+  </div>
 
-  <!-- Row 5: Upcoming Events + Action Items -->
-  <section class="wf-dash__two-col">
-    <!-- Left: Upcoming Events -->
-    <article class="wf-dash__card">
-      <div class="wf-dash__card-head">
+  <!-- ======================= Lists row ======================= -->
+  <div class="wf-grid wf-grid--lists">
+    <article class="wf-card wf-panel">
+      <header class="wf-panel__head">
         <div>
-          <h2 class="wf-dash__card-title">Upcoming events</h2>
-          <p class="wf-dash__card-sub">Next 30 days</p>
+          <h2>Upcoming events</h2>
+          <p class="wf-panel__sub">Next on the calendar</p>
         </div>
-      </div>
+        <a routerLink="/bookings" class="wf-linklike">View calendar</a>
+      </header>
 
-      @if (upcomingEventsList().length === 0) {
-        <div class="wf-dash__empty-day">No upcoming events in the next 30 days.</div>
-      } @else {
-        <div class="wf-dash__list">
-          @for (ev of upcomingEventsList().slice(0, 4); track ev.booking_id || $index) {
-            <div class="wf-dash__list-row">
-              <div class="wf-dash__list-info">
-                <strong>{{ ev.client_name || ev.event_name }}</strong>
-                <span>{{ ev.event_date | date: 'dd MMM yyyy' }} &middot; {{ ev.venue || ev.event_name || 'N/A' }}</span>
-              </div>
-              <a [routerLink]="['/bookings', ev.booking_id]" class="wf-dash__row-btn">View</a>
-            </div>
-          }
+      <ul class="wf-event-list">
+        @for (ev of upcomingEvents(); track ev.id) {
+          <li class="wf-event-item">
+            <span class="wf-event-item__date">
+              <strong>{{ ev.day }}</strong>
+              <small>{{ ev.month }}</small>
+            </span>
+            <span class="wf-event-item__body">
+              <strong>{{ ev.title }}</strong>
+              <small>{{ ev.time }} &middot; {{ ev.location }}</small>
+            </span>
+            <span
+              class="wf-badge"
+              [class.wf-badge--sage]="ev.status === 'confirmed'"
+              [class.wf-badge--champagne]="ev.status === 'pending'"
+              [class.wf-badge--neutral]="ev.status === 'completed'"
+            >
+              {{ ev.status }}
+            </span>
+          </li>
+        }
+      </ul>
+    </article>
+
+    <article class="wf-card wf-panel">
+      <header class="wf-panel__head">
+        <div>
+          <h2>Recent activity</h2>
+          <p class="wf-panel__sub">Latest across your workspace</p>
+        </div>
+      </header>
+
+      <ul class="wf-activity-list">
+        @for (a of recentActivities(); track a.id) {
+          <li class="wf-activity-item">
+            <span class="wf-activity-item__icon" aria-hidden="true">
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24"
+                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+            </span>
+            <span class="wf-activity-item__text">
+              <strong>{{ a.actor }}</strong> {{ a.action }}
+              <em>{{ a.target }}</em>
+            </span>
+            <span class="wf-activity-item__time">{{ a.time }}</span>
+          </li>
+        }
+      </ul>
+    </article>
+
+    <article class="wf-card wf-panel">
+      <header class="wf-panel__head">
+        <div>
+          <h2>Team workload</h2>
+          <p class="wf-panel__sub">Current capacity</p>
+        </div>
+        <a routerLink="/users" class="wf-linklike">Team</a>
+      </header>
+
+      <ul class="wf-team-list">
+        @for (m of teamWorkload(); track m.name) {
+          <li class="wf-team-item">
+            <span class="wf-team-item__avatar">{{ initials(m.name) }}</span>
+            <span class="wf-team-item__info">
+              <strong>{{ m.name }}</strong>
+              <small>{{ m.role }}</small>
+            </span>
+            <span class="wf-team-item__bar">
+              <span
+                class="wf-team-item__fill"
+                [class.wf-team-item__fill--high]="m.workload > 80"
+                [style.width.%]="m.workload"
+              ></span>
+            </span>
+            <span class="wf-team-item__pct">{{ m.workload }}%</span>
+          </li>
+        }
+      </ul>
+    </article>
+  </div>
+
+  <!-- ======================= AI Insights ======================= -->
+  <article class="wf-ai-insights">
+    <header class="wf-ai-insights__head">
+      <span class="wf-ai-insights__icon" aria-hidden="true">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
+          fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z" />
+        </svg>
+      </span>
+      <div>
+        <h2>WedFlow AI Insights</h2>
+        <p>Generated from your live business data &middot; updated just now</p>
+      </div>
+      <span class="wf-badge wf-badge--champagne-dark">AI</span>
+    </header>
+
+    <div class="wf-ai-insights__grid">
+      @for (insight of aiInsights(); track insight.id) {
+        <div class="wf-insight">
+          <div class="wf-insight__top">
+            <span
+              class="wf-insight__impact"
+              [class.wf-insight__impact--high]="insight.impact === 'high'"
+              [class.wf-insight__impact--medium]="insight.impact === 'medium'"
+            >
+              {{ insight.impact }} impact
+            </span>
+          </div>
+          <h3>{{ insight.title }}</h3>
+          <p>{{ insight.body }}</p>
+          <a [routerLink]="insight.link" class="wf-insight__cta">{{ insight.cta }}</a>
         </div>
       }
-    </article>
-
-    <!-- Right: Action Items -->
-    <article class="wf-dash__card">
-      <div class="wf-dash__card-head">
-        <div>
-          <h2 class="wf-dash__card-title">Action items</h2>
-          <p class="wf-dash__card-sub">Needs your attention</p>
-        </div>
-      </div>
-
-      @if (actionItems().length === 0) {
-        <div class="wf-dash__empty-day">All caught up! No pending action items.</div>
-      } @else {
-        <div class="wf-dash__list">
-          @for (item of actionItems().slice(0, 4); track item.title) {
-            <div class="wf-dash__list-row">
-              <div class="wf-dash__list-info">
-                <strong>{{ item.title }}</strong>
-                <span>{{ item.detail }}</span>
-              </div>
-              <a [routerLink]="item.link" class="wf-dash__row-btn wf-dash__row-btn--fix">Fix</a>
-            </div>
-          }
-        </div>
-      }
-    </article>
-  </section>
-</div>
+    </div>
+  </article>
+</section>
