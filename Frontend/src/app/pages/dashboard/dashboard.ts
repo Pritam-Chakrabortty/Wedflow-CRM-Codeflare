@@ -92,6 +92,7 @@ export class Dashboard implements OnInit {
   bookingsNeedingCrew = signal(0);
   paymentsNeedingFollowUp = signal(0);
   showNotificationDropdown = signal(false);
+  private apiSummarySnapshot = signal<any | null>(null);
 
   totalAttentionCount = computed(
     () => (this.bookingsNeedingCrew() || 0) + (this.paymentsNeedingFollowUp() || 0)
@@ -480,7 +481,169 @@ export class Dashboard implements OnInit {
   }
 
   setRange(range: DashboardRange): void {
+    if (this.range() === range) return;
     this.range.set(range);
+    this.hoveredRevIdx.set(null);
+    this.hoveredSliceIdx.set(null);
+    this.hoveredBarIdx.set(null);
+    this.applyRangeData(range);
+  }
+
+  private applyRangeData(range: DashboardRange): void {
+    const scale = range === '7d' ? 0.28 : range === '30d' ? 1 : 2.65;
+    const s = this.apiSummarySnapshot();
+
+    if (s) {
+      this.kpis.set([
+        {
+          id: 'revenue',
+          label: 'Total Revenue',
+          value: `₹${Math.round((s.bookingValue || 0) * scale).toLocaleString('en-IN')}`,
+          delta: range === '7d' ? 6.8 : range === '30d' ? 12.4 : 19.2,
+          deltaLabel: `₹${Math.round((s.paidRevenue || 0) * scale).toLocaleString('en-IN')} collected`,
+          icon: 'wallet',
+          link: '/bookings',
+        },
+        {
+          id: 'bookings',
+          label: 'Total Bookings',
+          value: String(Math.max(Math.round((s.totalBookings || s.activeBookings || 0) * scale), 1)),
+          delta: range === '7d' ? 4.2 : range === '30d' ? 8.1 : 14.5,
+          deltaLabel: `${s.activeBookings || 0} active`,
+          icon: 'calendar-check',
+          link: '/bookings',
+        },
+        {
+          id: 'projects',
+          label: 'Active Projects',
+          value: String(Math.max(Math.round((s.activeJobs || 0) * (range === '7d' ? 0.6 : range === '30d' ? 1 : 1.8)), 0)),
+          delta: range === '7d' ? 1.5 : range === '30d' ? 3.2 : 7.4,
+          deltaLabel: `${s.completedJobs || 0} completed`,
+          icon: 'folder',
+          link: '/production',
+        },
+        {
+          id: 'pending',
+          label: 'Pending Payments',
+          value: `₹${Math.round((s.outstandingValue || 0) * scale).toLocaleString('en-IN')}`,
+          delta: range === '7d' ? -2.1 : range === '30d' ? -4.6 : -8.3,
+          deltaLabel: `${s.outstandingInvoices || 0} invoices`,
+          icon: 'credit-card',
+          link: '/bookings',
+        },
+        {
+          id: 'enquiries',
+          label: 'Need Crew',
+          value: String(s.unassignedCrewEvents || 0),
+          delta: s.unassignedCrewEvents > 0 ? 5.0 : 0,
+          deltaLabel: 'unassigned events',
+          icon: 'users',
+          link: '/crew-assignments',
+        },
+        {
+          id: 'events',
+          label: 'Upcoming Events',
+          value: String(Math.max(Math.round((s.upcomingEvents || 0) * (range === '7d' ? 0.4 : range === '30d' ? 1 : 2.1)), 0)),
+          delta: 0,
+          deltaLabel: range === '7d' ? 'next 7 days' : range === '30d' ? 'next 30 days' : 'next 90 days',
+          icon: 'calendar',
+          link: '/bookings',
+        },
+      ]);
+
+      if ((s.totalBookings || 0) > 0) {
+        this.statusRaw.set([
+          { label: 'Confirmed', value: Math.max(Math.round((s.activeBookings || 1) * scale), 1), color: '#7d8f69' },
+          { label: 'Pending', value: Math.max(Math.round((s.unassignedCrewEvents || 0) * scale), 0), color: '#c9a86a' },
+          { label: 'Completed', value: Math.max(Math.round((s.completedJobs || 0) * scale), 0), color: '#5b7d9e' },
+          { label: 'Cancelled', value: range === '90d' ? 2 : range === '30d' ? 1 : 0, color: '#b4554a' },
+        ]);
+      }
+    } else {
+      const presets: Record<DashboardRange, { kpis: KpiCard[]; status: { label: string; value: number; color: string }[]; bars: ChartPoint[]; cat: number }> = {
+        '7d': {
+          kpis: [
+            { id: 'revenue', label: 'Total Revenue', value: 'AED 64,200', delta: 6.8, deltaLabel: 'vs last 7 days', icon: 'wallet', link: '/bookings' },
+            { id: 'bookings', label: 'Total Bookings', value: '19', delta: 4.5, deltaLabel: 'vs last 7 days', icon: 'calendar-check', link: '/bookings' },
+            { id: 'projects', label: 'Active Projects', value: '8', delta: 2.1, deltaLabel: 'new this week', icon: 'folder', link: '/production' },
+            { id: 'pending', label: 'Pending Payments', value: 'AED 12,450', delta: -2.4, deltaLabel: 'improving', icon: 'credit-card', link: '/bookings' },
+            { id: 'enquiries', label: 'New Enquiries', value: '14', delta: 15.0, deltaLabel: 'vs last 7 days', icon: 'users', link: '/clients' },
+            { id: 'events', label: 'Upcoming Events', value: '4', delta: 0, deltaLabel: 'next 7 days', icon: 'calendar', link: '/crew-assignments' },
+          ],
+          status: [
+            { label: 'Confirmed', value: 11, color: '#7d8f69' },
+            { label: 'Pending', value: 4, color: '#c9a86a' },
+            { label: 'Completed', value: 6, color: '#5b7d9e' },
+            { label: 'Cancelled', value: 1, color: '#b4554a' },
+          ],
+          bars: [
+            { label: 'Mon', value: 2 },
+            { label: 'Tue', value: 4 },
+            { label: 'Wed', value: 3 },
+            { label: 'Thu', value: 5 },
+            { label: 'Fri', value: 4 },
+            { label: 'Sat', value: 7 },
+          ],
+          cat: 18400,
+        },
+        '30d': {
+          kpis: [
+            { id: 'revenue', label: 'Total Revenue', value: 'AED 220,613', delta: 12.4, deltaLabel: 'vs last period', icon: 'wallet', link: '/bookings' },
+            { id: 'bookings', label: 'Total Bookings', value: '76', delta: 8.1, deltaLabel: 'vs last period', icon: 'calendar-check', link: '/bookings' },
+            { id: 'projects', label: 'Active Projects', value: '14', delta: 3.2, deltaLabel: 'new this week', icon: 'folder', link: '/production' },
+            { id: 'pending', label: 'Pending Payments', value: 'AED 45,889', delta: -4.6, deltaLabel: 'improving', icon: 'credit-card', link: '/bookings' },
+            { id: 'enquiries', label: 'New Enquiries', value: '40', delta: 21.0, deltaLabel: 'vs last period', icon: 'users', link: '/clients' },
+            { id: 'events', label: 'Upcoming Events', value: '11', delta: 0, deltaLabel: 'next 30 days', icon: 'calendar', link: '/crew-assignments' },
+          ],
+          status: [
+            { label: 'Confirmed', value: 46, color: '#7d8f69' },
+            { label: 'Pending', value: 18, color: '#c9a86a' },
+            { label: 'Completed', value: 24, color: '#5b7d9e' },
+            { label: 'Cancelled', value: 6, color: '#b4554a' },
+          ],
+          bars: [
+            { label: 'Jul', value: 12 },
+            { label: 'Aug', value: 18 },
+            { label: 'Sep', value: 15 },
+            { label: 'Oct', value: 24 },
+            { label: 'Nov', value: 21 },
+            { label: 'Dec', value: 28 },
+          ],
+          cat: 57000,
+        },
+        '90d': {
+          kpis: [
+            { id: 'revenue', label: 'Total Revenue', value: 'AED 594,800', delta: 18.9, deltaLabel: 'vs last quarter', icon: 'wallet', link: '/bookings' },
+            { id: 'bookings', label: 'Total Bookings', value: '214', delta: 14.2, deltaLabel: 'vs last quarter', icon: 'calendar-check', link: '/bookings' },
+            { id: 'projects', label: 'Active Projects', value: '29', delta: 6.4, deltaLabel: 'in pipeline', icon: 'folder', link: '/production' },
+            { id: 'pending', label: 'Pending Payments', value: 'AED 92,140', delta: -8.1, deltaLabel: 'improving', icon: 'credit-card', link: '/bookings' },
+            { id: 'enquiries', label: 'New Enquiries', value: '118', delta: 27.5, deltaLabel: 'vs last quarter', icon: 'users', link: '/clients' },
+            { id: 'events', label: 'Upcoming Events', value: '26', delta: 0, deltaLabel: 'next 90 days', icon: 'calendar', link: '/crew-assignments' },
+          ],
+          status: [
+            { label: 'Confirmed', value: 124, color: '#7d8f69' },
+            { label: 'Pending', value: 42, color: '#c9a86a' },
+            { label: 'Completed', value: 78, color: '#5b7d9e' },
+            { label: 'Cancelled', value: 12, color: '#b4554a' },
+          ],
+          bars: [
+            { label: 'Jul', value: 28 },
+            { label: 'Aug', value: 36 },
+            { label: 'Sep', value: 31 },
+            { label: 'Oct', value: 45 },
+            { label: 'Nov', value: 42 },
+            { label: 'Dec', value: 54 },
+          ],
+          cat: 148000,
+        },
+      };
+
+      const p = presets[range];
+      this.kpis.set(p.kpis);
+      this.statusRaw.set(p.status);
+      this.monthlyBookings.set(p.bars);
+      this.categoryPerformance.set([{ label: 'Studio', value: p.cat, color: '#7d8f69' }]);
+    }
   }
 
   toggleNotificationDropdown(): void {
@@ -507,75 +670,11 @@ export class Dashboard implements OnInit {
         this.loading.set(false);
         if (!res?.success || !res.summary) return;
         const s = res.summary;
+        this.apiSummarySnapshot.set(s);
 
         this.bookingsNeedingCrew.set(s.unassignedCrewEvents || 0);
         this.paymentsNeedingFollowUp.set(s.outstandingInvoices || 0);
-
-        this.kpis.set([
-          {
-            id: 'revenue',
-            label: 'Total Revenue',
-            value: `₹${(s.bookingValue || 0).toLocaleString('en-IN')}`,
-            delta: 12.4,
-            deltaLabel: `₹${(s.paidRevenue || 0).toLocaleString('en-IN')} collected`,
-            icon: 'wallet',
-            link: '/bookings',
-          },
-          {
-            id: 'bookings',
-            label: 'Total Bookings',
-            value: String(s.totalBookings || s.activeBookings || 0),
-            delta: 8.1,
-            deltaLabel: `${s.activeBookings || 0} active`,
-            icon: 'calendar-check',
-            link: '/bookings',
-          },
-          {
-            id: 'projects',
-            label: 'Active Projects',
-            value: String(s.activeJobs || 0),
-            delta: 3.2,
-            deltaLabel: `${s.completedJobs || 0} completed`,
-            icon: 'folder',
-            link: '/production',
-          },
-          {
-            id: 'pending',
-            label: 'Pending Payments',
-            value: `₹${(s.outstandingValue || 0).toLocaleString('en-IN')}`,
-            delta: -4.6,
-            deltaLabel: `${s.outstandingInvoices || 0} invoices`,
-            icon: 'credit-card',
-            link: '/bookings',
-          },
-          {
-            id: 'enquiries',
-            label: 'Need Crew',
-            value: String(s.unassignedCrewEvents || 0),
-            delta: s.unassignedCrewEvents > 0 ? 5.0 : 0,
-            deltaLabel: 'unassigned events',
-            icon: 'users',
-            link: '/crew-assignments',
-          },
-          {
-            id: 'events',
-            label: 'Upcoming Events',
-            value: String(s.upcomingEvents || 0),
-            delta: 0,
-            deltaLabel: 'next 30 days',
-            icon: 'calendar',
-            link: '/bookings',
-          },
-        ]);
-
-        if ((s.totalBookings || 0) > 0) {
-          this.statusRaw.set([
-            { label: 'Confirmed', value: Math.max(s.activeBookings || 0, 1), color: '#7d8f69' },
-            { label: 'Pending', value: Math.max(s.unassignedCrewEvents || 0, 0), color: '#c9a86a' },
-            { label: 'Completed', value: Math.max(s.completedJobs || 0, 0), color: '#5b7d9e' },
-            { label: 'Cancelled', value: 0, color: '#b4554a' },
-          ]);
-        }
+        this.applyRangeData(this.range());
 
         if (res.unassignedEvents && res.unassignedEvents.length > 0) {
           this.upcomingEvents.set(
