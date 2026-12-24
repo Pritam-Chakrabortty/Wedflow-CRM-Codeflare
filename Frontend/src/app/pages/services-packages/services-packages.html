@@ -1,0 +1,63 @@
+
+<header class="top">
+  <div>
+    <h1>Services &amp; Packages</h1>
+    <p class="muted">{{ activeCount() }} active packages across {{ categories().length }} categories</p>
+  </div>
+  <button type="button" class="action solid" (click)="openForm()">+ New service</button>
+</header>
+
+<div class="filters">
+  <input type="search" placeholder="Search services..." aria-label="Search services"
+    [value]="search()" (input)="search.set($any($event.target).value)" />
+  <select aria-label="Category" (change)="category.set($any($event.target).value)">
+    <option value="" [selected]="!category()">All categories</option>
+    @for (c of categories(); track c) {
+      <option [value]="c" [selected]="category() === c">{{ c }}</option>
+    }
+  </select>
+</div>
+
+<div class="svc-grid">
+  @for (s of filtered(); track s.id) {
+    <article class="svc-card">
+      <div class="row">
+        <h2>{{ s.name }}</h2>
+        <span class="price">{{ formatPrice(s.price) }} <small>/ flat</small></span>
+      </div>
+      <div class="chips">
+        <span class="chip">{{ s.category }}</span>
+        @if (s.popular) { <span class="chip gold">popular</span> }
+      </div>
+      <p class="muted desc">{{ s.description }}</p>
+      <div class="row foot">
+        <strong>{{ s.active ? 'Active' : 'Inactive' }}</strong>
+        <div class="buttons">
+          <button type="button" class="action" (click)="openForm(s)">Edit</button>
+          <button type="button" class="action danger" (click)="remove(s)">Delete</button>
+        </div>
+      </div>
+    </article>
+  } @empty {
+    <p class="muted">No services found. Try another search or add a new service.</p>
+  }
+</div>
+
+@if (draft(); as d) {
+  <div class="overlay">
+    <div class="dialog-box" role="dialog" aria-modal="true" aria-label="Service form">
+      <h2>{{ d.id ? 'Edit service' : 'New service' }}</h2>
+      <label>Name <input #name [value]="d.name" /></label>
+      <label>Category <input #cat [value]="d.category" /></label>
+      <label>Price (₹) <input #price type="number" min="1" [value]="d.price || ''" /></label>
+      <label>Description <textarea #desc rows="3" [value]="d.description"></textarea></label>
+      <label class="check"><input #active type="checkbox" [checked]="d.active" /> Active</label>
+      @if (error()) { <p class="error">{{ error() }}</p> }
+      <div class="buttons end">
+        <button type="button" class="action" (click)="draft.set(null)">Cancel</button>
+        <button type="button" class="action solid"
+          (click)="save(name.value, cat.value, price.value, desc.value, active.checked)">Save service</button>
+      </div>
+    </div>
+  </div>
+}

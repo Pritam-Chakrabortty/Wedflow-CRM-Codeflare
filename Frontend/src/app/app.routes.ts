@@ -99,8 +99,9 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/dashboard/dashboard').then((m) => m.Dashboard),
       },
       {
-        path: 'packages',
-        loadComponent: () => import('./pages/packages/packages').then((m) => m.Packages),
+        path: 'services-packages',
+        loadComponent: () =>
+          import('./pages/services-packages/services-packages').then((m) => m.ServicesPackages),
       },
       {
         path: 'clients',
