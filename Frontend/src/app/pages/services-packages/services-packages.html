@@ -1,4 +1,3 @@
-
 <header class="top">
   <div>
     <h1>Services &amp; Packages</h1>
@@ -8,56 +7,150 @@
 </header>
 
 <div class="filters">
-  <input type="search" placeholder="Search services..." aria-label="Search services"
-    [value]="search()" (input)="search.set($any($event.target).value)" />
-  <select aria-label="Category" (change)="category.set($any($event.target).value)">
-    <option value="" [selected]="!category()">All categories</option>
-    @for (c of categories(); track c) {
-      <option [value]="c" [selected]="category() === c">{{ c }}</option>
+  <div class="search-wrap">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <circle cx="11" cy="11" r="8" />
+      <path d="m21 21-4.3-4.3" />
+    </svg>
+    <input
+      type="search"
+      placeholder="Search services..."
+      aria-label="Search services"
+      [value]="search()"
+      (input)="search.set($any($event.target).value)"
+    />
+  </div>
+
+  <select aria-label="Category" [value]="category()" (change)="category.set($any($event.target).value)">
+    <option value="">All categories</option>
+    @for (c of availableCategories; track c) {
+      <option [value]="c">{{ c }}</option>
     }
   </select>
 </div>
 
 <div class="svc-grid">
   @for (s of filtered(); track s.id) {
-    <article class="svc-card">
+    <article class="svc-card" [class.inactive]="!s.active">
       <div class="row">
         <h2>{{ s.name }}</h2>
-        <span class="price">{{ formatPrice(s.price) }} <small>/ flat</small></span>
+        <span class="price">{{ formatPrice(s.price) }} <small>/ {{ s.unit }}</small></span>
       </div>
       <div class="chips">
         <span class="chip">{{ s.category }}</span>
-        @if (s.popular) { <span class="chip gold">popular</span> }
+        @if (s.popular) {
+          <span class="chip gold">popular</span>
+        }
       </div>
       <p class="muted desc">{{ s.description }}</p>
       <div class="row foot">
-        <strong>{{ s.active ? 'Active' : 'Inactive' }}</strong>
+        <span class="status-pill" [class.status-pill--active]="s.active">
+          {{ s.active ? 'Active' : 'Inactive' }}
+        </span>
         <div class="buttons">
           <button type="button" class="action" (click)="openForm(s)">Edit</button>
-          <button type="button" class="action danger" (click)="remove(s)">Delete</button>
+          <button type="button" class="action danger" (click)="askDelete(s)">Delete</button>
         </div>
       </div>
     </article>
   } @empty {
-    <p class="muted">No services found. Try another search or add a new service.</p>
+    <div class="empty-card">
+      <p class="muted">No services found. Try another search or add a new service.</p>
+    </div>
   }
 </div>
 
 @if (draft(); as d) {
-  <div class="overlay">
-    <div class="dialog-box" role="dialog" aria-modal="true" aria-label="Service form">
-      <h2>{{ d.id ? 'Edit service' : 'New service' }}</h2>
-      <label>Name <input #name [value]="d.name" /></label>
-      <label>Category <input #cat [value]="d.category" /></label>
-      <label>Price (₹) <input #price type="number" min="1" [value]="d.price || ''" /></label>
-      <label>Description <textarea #desc rows="3" [value]="d.description"></textarea></label>
-      <label class="check"><input #active type="checkbox" [checked]="d.active" /> Active</label>
-      @if (error()) { <p class="error">{{ error() }}</p> }
+  <div class="overlay" (click)="draft.set(null)">
+    <div class="dialog-box" role="dialog" aria-modal="true" aria-label="Service form" (click)="$event.stopPropagation()">
+      <div class="dialog-head">
+        <h2>{{ d.id ? 'Edit service' : 'New service' }}</h2>
+        <button type="button" class="close-x" aria-label="Close" (click)="draft.set(null)">&times;</button>
+      </div>
+
+      <label>
+        <span>Name</span>
+        <input #name [value]="d.name" placeholder="e.g. Candid Photography" />
+      </label>
+
+      <div class="two-col">
+        <label>
+          <span>Category</span>
+          <select #cat [value]="d.category">
+            @for (c of availableCategories; track c) {
+              <option [value]="c">{{ c }}</option>
+            }
+          </select>
+        </label>
+
+        <label>
+          <span>Billing unit</span>
+          <select #unit [value]="d.unit">
+            @for (u of units; track u) {
+              <option [value]="u">{{ u }}</option>
+            }
+          </select>
+        </label>
+      </div>
+
+      <label>
+        <span>Price (₹)</span>
+        <input #price type="number" min="1" [value]="d.price || ''" placeholder="45000" />
+      </label>
+
+      <label>
+        <span>Description</span>
+        <textarea #desc rows="3" [value]="d.description" placeholder="Short summary of deliverables..."></textarea>
+      </label>
+
+      <div class="checks-row">
+        <label class="check"><input #active type="checkbox" [checked]="d.active" /> Active</label>
+        <label class="check"><input #popular type="checkbox" [checked]="d.popular" /> Mark as popular</label>
+      </div>
+
+      @if (error()) {
+        <p class="error">{{ error() }}</p>
+      }
+
       <div class="buttons end">
         <button type="button" class="action" (click)="draft.set(null)">Cancel</button>
-        <button type="button" class="action solid"
-          (click)="save(name.value, cat.value, price.value, desc.value, active.checked)">Save service</button>
+        <button
+          type="button"
+          class="action solid"
+          (click)="save(name.value, cat.value, price.value, unit.value, desc.value, popular.checked, active.checked)"
+        >
+          Save service
+        </button>
       </div>
     </div>
+  </div>
+}
+
+@if (pendingDelete(); as target) {
+  <div class="overlay" (click)="pendingDelete.set(null)">
+    <div class="dialog-box confirm-box" role="alertdialog" aria-modal="true" aria-label="Confirm delete service" (click)="$event.stopPropagation()">
+      <div class="confirm-icon" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 6h18" />
+          <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+          <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+        </svg>
+      </div>
+      <h2>Delete {{ target.name }}?</h2>
+      <p class="confirm-desc">
+        This will remove <strong>{{ target.name }}</strong> ({{ target.category }}) from your services list.
+      </p>
+      <div class="buttons center">
+        <button type="button" class="action" (click)="pendingDelete.set(null)">Cancel</button>
+        <button type="button" class="action danger-solid" (click)="confirmDelete()">Delete service</button>
+      </div>
+    </div>
+  </div>
+}
+
+@if (lastDeleted(); as item) {
+  <div class="undo-toast" role="status" aria-live="polite">
+    <span>Deleted <strong>{{ item.service.name }}</strong></span>
+    <button type="button" class="undo-btn" (click)="undoDelete()">Undo</button>
   </div>
 }

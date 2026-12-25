@@ -1,0 +1,171 @@
+<header>
+  <div>
+    <h1>Quotations</h1>
+    <p class="sub">{{ quotes().length }} quotations &middot; {{ count('accepted') }} accepted</p>
+  </div>
+  <button type="button" class="solid" (click)="error.set(''); showForm.set(true)">+ New quotation</button>
+</header>
+
+<div class="filters" role="tablist" aria-label="Filter quotations by status">
+  @for (t of tabs; track t) {
+    <button
+      type="button"
+      role="tab"
+      [attr.aria-selected]="tab() === t"
+      [class.on]="tab() === t"
+      (click)="tab.set(t)"
+    >
+      {{ t }}
+    </button>
+  }
+</div>
+
+<section class="ai">
+  <strong>✦ WEDFLOW AI &middot; SIMULATED</strong>
+  <p>
+    WedFlow AI: {{ count('sent') }} quotation awaiting response (~{{ money(pipeline()) }} pipeline value) and
+    {{ count('draft') }} drafts to finalise. Sent quotes older than 5 days convert 40% better with a polite follow-up.
+  </p>
+</section>
+
+<div class="search-wrap">
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+    <circle cx="11" cy="11" r="8" />
+    <path d="m21 21-4.3-4.3" />
+  </svg>
+  <input
+    class="search"
+    type="search"
+    placeholder="Search quotations..."
+    aria-label="Search quotations"
+    [value]="search()"
+    (input)="search.set($any($event.target).value)"
+  />
+</div>
+
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        @for (c of columns; track c.key) {
+          <th>
+            <button type="button" class="sort" (click)="sortBy(c.key)">
+              {{ c.title }} <span class="sort-arrow">{{ sortIcon(c.key) }}</span>
+            </button>
+          </th>
+        }
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (q of rows(); track q.ref) {
+        <tr>
+          <td class="ref-cell">{{ q.ref }}</td>
+          <td>{{ q.client }}</td>
+          <td>{{ q.event }}</td>
+          <td class="num-cell">{{ money(q.total) }}</td>
+          <td>{{ q.validUntil | date: 'mediumDate' }}</td>
+          <td>
+            <select
+              class="status-select"
+              [class]="'status-select status-select--' + q.status"
+              [value]="q.status"
+              [attr.aria-label]="'Status for ' + q.ref"
+              (change)="updateStatus(q, $any($event.target).value)"
+            >
+              @for (s of statusOptions; track s) {
+                <option [value]="s">{{ s }}</option>
+              }
+            </select>
+          </td>
+          <td class="actions-cell">
+            <button type="button" class="icon-del" [attr.aria-label]="'Delete ' + q.ref" (click)="askDelete(q)">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+                <path d="M3 6h18" />
+                <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+                <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+              </svg>
+            </button>
+          </td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="7" class="empty-row">No quotations found.</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
+
+@if (showForm()) {
+  <div class="overlay" (click)="showForm.set(false)">
+    <div class="box" role="dialog" aria-modal="true" aria-label="New quotation" (click)="$event.stopPropagation()">
+      <div class="box-head">
+        <h2>New quotation</h2>
+        <button type="button" class="close-x" aria-label="Close" (click)="showForm.set(false)">&times;</button>
+      </div>
+
+      <label>
+        <span>Client</span>
+        <input #client placeholder="e.g. Nora Al-Farsi" aria-label="Client" />
+      </label>
+
+      <label>
+        <span>Event type</span>
+        <input #event placeholder="e.g. Luxury Wedding" aria-label="Event type" />
+      </label>
+
+      <div class="two-col">
+        <label>
+          <span>Total (AED)</span>
+          <input #total type="number" min="1" placeholder="114000" aria-label="Total" />
+        </label>
+
+        <label>
+          <span>Valid until</span>
+          <input #until type="date" aria-label="Valid until" />
+        </label>
+      </div>
+
+      @if (error()) {
+        <p class="error">{{ error() }}</p>
+      }
+
+      <div class="box-actions">
+        <button type="button" (click)="showForm.set(false)">Cancel</button>
+        <button type="button" class="solid" (click)="add(client.value, event.value, total.value, until.value)">
+          Save draft
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+@if (pendingDelete(); as target) {
+  <div class="overlay" (click)="pendingDelete.set(null)">
+    <div class="box confirm-box" role="alertdialog" aria-modal="true" aria-label="Confirm delete quotation" (click)="$event.stopPropagation()">
+      <div class="confirm-icon" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 6h18" />
+          <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+          <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+        </svg>
+      </div>
+      <h2>Delete {{ target.ref }}?</h2>
+      <p class="confirm-desc">
+        This will remove <strong>{{ target.client }}</strong> ({{ target.event }}) from your quotations list.
+      </p>
+      <div class="box-actions">
+        <button type="button" (click)="pendingDelete.set(null)">Cancel</button>
+        <button type="button" class="danger-solid" (click)="confirmDelete()">Delete quotation</button>
+      </div>
+    </div>
+  </div>
+}
+
+@if (lastDeleted(); as item) {
+  <div class="undo-toast" role="status" aria-live="polite">
+    <span>Deleted <strong>{{ item.quote.ref }}</strong></span>
+    <button type="button" class="undo-btn" (click)="undoDelete()">Undo</button>
+  </div>
+}
