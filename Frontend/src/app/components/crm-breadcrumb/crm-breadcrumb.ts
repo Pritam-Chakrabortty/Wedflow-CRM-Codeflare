@@ -13,6 +13,7 @@ const ROUTE_LABELS: Record<string, string> = {
   '/ai': 'WedFlow AI',
   '/services-packages': 'Services & Packages',
   '/quotations': 'Quotations',
+  '/contracts': 'Contracts',
   '/clients': 'Clients',
   '/bookings': 'Bookings',
   '/packages': 'Packages',
