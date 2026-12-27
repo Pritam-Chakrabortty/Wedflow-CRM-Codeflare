@@ -1,0 +1,123 @@
+<header>
+  <div>
+    <h1>Event Timeline</h1>
+    <p class="sub">Chronological view of bookings, payments, milestones and communications</p>
+  </div>
+</header>
+
+<div class="toolbar">
+  <div class="range-tabs" role="tablist" aria-label="Time range">
+    @for (r of ranges; track r.key) {
+      <button
+        type="button"
+        role="tab"
+        [attr.aria-selected]="range() === r.key"
+        [class.on]="range() === r.key"
+        (click)="range.set(r.key)"
+      >
+        {{ r.label }}
+      </button>
+    }
+  </div>
+
+  <div class="cat-chips" role="group" aria-label="Filter timeline categories">
+    @for (cat of categories; track cat.key) {
+      <button
+        type="button"
+        class="chip"
+        [class]="'chip chip--' + cat.key"
+        [class.active]="isCategoryActive(cat.key)"
+        [attr.aria-pressed]="isCategoryActive(cat.key)"
+        (click)="toggleCategory(cat.key)"
+      >
+        <span class="dot" [style.background]="cat.color" aria-hidden="true"></span>
+        <span>{{ cat.label }}</span>
+      </button>
+    }
+  </div>
+</div>
+
+<div class="timeline-grid">
+  <div class="feed">
+    @for (day of groupedDays(); track day.date) {
+      <section class="day-card" [attr.aria-label]="day.dayLabel">
+        <h2>{{ day.dayLabel }}</h2>
+        <div class="day-items">
+          @for (item of day.items; track item.id) {
+            <article class="tl-item">
+              <div class="tl-icon" [class]="'tl-icon tl-icon--' + item.category" aria-hidden="true">
+                @switch (item.category) {
+                  @case ('milestones') {
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                      <path d="M18 6H5a2 2 0 0 0-2 2v3a2 2 0 0 0 2 2h13l4-3.5Z" />
+                      <path d="M12 13v8" />
+                      <path d="M12 3v3" />
+                    </svg>
+                  }
+                  @case ('communication') {
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                    </svg>
+                  }
+                  @case ('leads') {
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                      <circle cx="9" cy="7" r="4" />
+                      <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                      <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                    </svg>
+                  }
+                  @case ('bookings') {
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                      <rect width="18" height="18" x="3" y="4" rx="2" />
+                      <path d="M3 10h18" />
+                      <path d="m9 16 2 2 4-4" />
+                    </svg>
+                  }
+                  @case ('payments') {
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                      <rect width="20" height="14" x="2" y="5" rx="2" />
+                      <path d="M2 10h20" />
+                    </svg>
+                  }
+                  @default {
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                      <path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" />
+                    </svg>
+                  }
+                }
+              </div>
+
+              <div class="tl-body">
+                <h3>{{ item.title }}</h3>
+                <p class="tl-desc">{{ item.description }}</p>
+                <span class="tl-actor">{{ item.actor }}</span>
+              </div>
+
+              <time class="tl-time">{{ item.time }}</time>
+            </article>
+          }
+        </div>
+      </section>
+    } @empty {
+      <section class="day-card empty-card">
+        <p>No timeline events match the selected range and categories.</p>
+      </section>
+    }
+  </div>
+
+  <aside class="key-dates-card" aria-label="Upcoming key dates">
+    <h2>Upcoming key dates</h2>
+    <div class="key-list">
+      @for (kd of upcomingDates; track kd.client) {
+        <div class="key-row">
+          <div class="key-info">
+            <strong>{{ kd.client }}</strong>
+            <span>{{ kd.subtitle }}</span>
+          </div>
+          <span class="key-status" [class.completed]="kd.status === 'completed'">{{ kd.status }}</span>
+        </div>
+      }
+    </div>
+  </aside>
+</div>
