@@ -117,6 +117,11 @@ export const routes: Routes = [
           import('./pages/event-timeline/event-timeline').then((m) => m.EventTimeline),
       },
       {
+        path: 'task-management',
+        loadComponent: () =>
+          import('./pages/task-management/task-management').then((m) => m.TaskManagement),
+      },
+      {
         path: 'clients',
         loadComponent: () => import('./pages/clients/clients').then((m) => m.Clients),
       },
