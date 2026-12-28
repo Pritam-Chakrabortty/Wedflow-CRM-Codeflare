@@ -17,6 +17,7 @@ const ROUTE_LABELS: Record<string, string> = {
   '/event-timeline': 'Event Timeline',
   '/task-management': 'Task Management',
   '/team-management': 'Team Management',
+  '/attendance': 'Attendance',
   '/clients': 'Clients',
   '/bookings': 'Bookings',
   '/packages': 'Packages',
