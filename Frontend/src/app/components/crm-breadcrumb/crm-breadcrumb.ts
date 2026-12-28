@@ -18,6 +18,7 @@ const ROUTE_LABELS: Record<string, string> = {
   '/task-management': 'Task Management',
   '/team-management': 'Team Management',
   '/attendance': 'Attendance',
+  '/leave-management': 'Leave Management',
   '/clients': 'Clients',
   '/bookings': 'Bookings',
   '/packages': 'Packages',

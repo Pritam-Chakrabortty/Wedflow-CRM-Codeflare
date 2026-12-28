@@ -131,6 +131,11 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/attendance/attendance').then((m) => m.Attendance),
       },
       {
+        path: 'leave-management',
+        loadComponent: () =>
+          import('./pages/leave-management/leave-management').then((m) => m.LeaveManagement),
+      },
+      {
         path: 'clients',
         loadComponent: () => import('./pages/clients/clients').then((m) => m.Clients),
       },
