@@ -122,6 +122,11 @@ export const routes: Routes = [
           import('./pages/task-management/task-management').then((m) => m.TaskManagement),
       },
       {
+        path: 'team-management',
+        loadComponent: () =>
+          import('./pages/team-management/team-management').then((m) => m.TeamManagement),
+      },
+      {
         path: 'clients',
         loadComponent: () => import('./pages/clients/clients').then((m) => m.Clients),
       },

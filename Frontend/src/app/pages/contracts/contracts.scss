@@ -156,7 +156,7 @@ button.danger-solid:hover {
 }
 
 .table-wrap {
-  overflow-x: auto;
+  overflow-x: hidden;
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 16px;
@@ -170,12 +170,15 @@ table {
 
 th,
 td {
-  padding: 0.9rem 1.25rem;
+  padding: 0.85rem 0.9rem;
   text-align: left;
-  white-space: nowrap;
   background: none;
   border-bottom: 1px solid var(--line);
-  font-size: 0.875rem;
+  font-size: 0.86rem;
+}
+
+th {
+  white-space: nowrap;
 }
 
 tbody tr:last-child td {
@@ -468,6 +471,12 @@ tbody tr:hover {
       background: rgba(180, 85, 74, 0.2);
       color: #f0a299;
     }
+  }
+}
+
+@media (max-width: 760px) {
+  .table-wrap {
+    overflow-x: auto;
   }
 }
 
