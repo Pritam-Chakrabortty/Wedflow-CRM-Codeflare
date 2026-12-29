@@ -145,6 +145,10 @@ export const routes: Routes = [
           import('./pages/finance-overview/finance-overview').then((m) => m.FinanceOverview),
       },
       {
+        path: 'payments',
+        loadComponent: () => import('./pages/payments/payments').then((m) => m.Payments),
+      },
+      {
         path: 'clients',
         loadComponent: () => import('./pages/clients/clients').then((m) => m.Clients),
       },
