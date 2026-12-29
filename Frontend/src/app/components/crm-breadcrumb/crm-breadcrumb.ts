@@ -23,6 +23,7 @@ const ROUTE_LABELS: Record<string, string> = {
   '/finance': 'Finance Overview',
   '/payments': 'Payments',
   '/invoices': 'Invoices',
+  '/expenses': 'Expenses',
   '/clients': 'Clients',
   '/bookings': 'Bookings',
   '/packages': 'Packages',
