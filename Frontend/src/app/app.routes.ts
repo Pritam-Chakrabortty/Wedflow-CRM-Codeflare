@@ -136,6 +136,10 @@ export const routes: Routes = [
           import('./pages/leave-management/leave-management').then((m) => m.LeaveManagement),
       },
       {
+        path: 'performance',
+        loadComponent: () => import('./pages/performance/performance').then((m) => m.Performance),
+      },
+      {
         path: 'clients',
         loadComponent: () => import('./pages/clients/clients').then((m) => m.Clients),
       },
