@@ -1,11 +1,19 @@
-import { Component, computed, signal } from '@angular/core';
+import { Component, signal } from '@angular/core';
 
-interface ProfitLine {
+interface MarginBar {
+  label: string;
+  pct: number;
+  color: string;
+}
+
+interface ProjectPnlRow {
+  project: string;
   category: string;
   revenue: number;
-  directCost: number;
-  netProfit: number;
+  cost: number;
+  margin: number;
   marginPct: number;
+  status: 'Active' | 'Delivered';
 }
 
 @Component({
@@ -15,30 +23,74 @@ interface ProfitLine {
   styleUrl: './profitability.scss',
 })
 export class Profitability {
-  readonly lines = signal<ProfitLine[]>([
-    { category: 'Wedding Studios', revenue: 142000, directCost: 48500, netProfit: 93500, marginPct: 65.8 },
-    { category: 'Luxury Planners', revenue: 128000, directCost: 52400, netProfit: 75600, marginPct: 59.1 },
-    { category: 'Venue Teams', revenue: 112000, directCost: 34000, netProfit: 78000, marginPct: 69.6 },
-    { category: 'Event Production', revenue: 96000, directCost: 49200, netProfit: 46800, marginPct: 48.8 },
-    { category: 'Videography Teams', revenue: 64000, directCost: 24800, netProfit: 39200, marginPct: 61.3 },
-    { category: 'Rental Businesses', revenue: 41000, directCost: 11200, netProfit: 29800, marginPct: 72.7 },
-  ]);
+  readonly xTicks = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100];
+  hoveredMargin = signal<MarginBar | null>(null);
 
-  totals = computed(() =>
-    this.lines().reduce(
-      (acc, l) => ({
-        revenue: acc.revenue + l.revenue,
-        cost: acc.cost + l.directCost,
-        profit: acc.profit + l.netProfit,
-      }),
-      { revenue: 0, cost: 0, profit: 0 },
-    ),
-  );
+  readonly margins: MarginBar[] = [
+    { label: 'Planning', pct: 52, color: '#7d8f69' },
+    { label: 'Videography', pct: 60, color: '#8aa0c2' },
+    { label: 'Studio', pct: 63, color: '#c9a662' },
+    { label: 'Production', pct: 42, color: '#aab8a2' },
+    { label: 'Venue', pct: 22, color: '#c98989' },
+    { label: 'Rental', pct: 48, color: '#b0a6c4' },
+  ];
 
-  overallMargin = computed(() => {
-    const t = this.totals();
-    return t.revenue ? ((t.profit / t.revenue) * 100).toFixed(1) : '0.0';
-  });
+  readonly projects: ProjectPnlRow[] = [
+    {
+      project: 'Palace Wedding — Noor & Fahad',
+      category: 'Planning',
+      revenue: 85000,
+      cost: 41000,
+      margin: 44000,
+      marginPct: 52,
+      status: 'Active',
+    },
+    {
+      project: 'Al Noor Ramadan film',
+      category: 'Videography',
+      revenue: 62000,
+      cost: 24800,
+      margin: 37200,
+      marginPct: 60,
+      status: 'Active',
+    },
+    {
+      project: 'Sara & Omar album package',
+      category: 'Studio',
+      revenue: 18500,
+      cost: 6800,
+      margin: 11700,
+      marginPct: 63,
+      status: 'Delivered',
+    },
+    {
+      project: 'Lumina Retail launch',
+      category: 'Production',
+      revenue: 54000,
+      cost: 31200,
+      margin: 22800,
+      marginPct: 42,
+      status: 'Active',
+    },
+    {
+      project: 'City Walk venue — NYE gala',
+      category: 'Venue',
+      revenue: 60000,
+      cost: 46800,
+      margin: 13200,
+      marginPct: 22,
+      status: 'Active',
+    },
+    {
+      project: 'Desert iftar package',
+      category: 'Rental',
+      revenue: 22500,
+      cost: 11700,
+      margin: 10800,
+      marginPct: 48,
+      status: 'Delivered',
+    },
+  ];
 
   money(v: number): string {
     return 'AED ' + v.toLocaleString('en-US');
