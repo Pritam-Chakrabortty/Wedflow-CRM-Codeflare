@@ -221,6 +221,12 @@ export const routes: Routes = [
           import('./pages/profitability/profitability').then((m) => m.Profitability),
       },
       {
+        path: 'inbox',
+        canActivate: [featureAccessGuard],
+        data: { commonFeature: 'communication', featureLabel: 'Inbox' },
+        loadComponent: () => import('./pages/inbox/inbox').then((m) => m.Inbox),
+      },
+      {
         path: 'clients',
         canActivate: [featureAccessGuard],
         data: { commonFeature: 'crm', featureLabel: 'CRM & Customers' },

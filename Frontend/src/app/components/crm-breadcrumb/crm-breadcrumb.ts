@@ -30,6 +30,7 @@ const ROUTE_LABELS: Record<string, string> = {
   '/refunds': 'Refunds',
   '/tax-reports': 'Tax Reports',
   '/profitability': 'Profitability',
+  '/inbox': 'Inbox',
   '/clients': 'Clients',
   '/bookings': 'Bookings',
   '/packages': 'Packages',

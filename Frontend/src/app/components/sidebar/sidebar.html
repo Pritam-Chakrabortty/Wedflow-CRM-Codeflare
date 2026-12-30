@@ -202,7 +202,7 @@
       <!-- COMMUNICATION -->
       @if (showCommon('communication')) {
         <div class="nav-section-label">Communication</div>
-        <a routerLink="/dashboard" class="nav-item">
+        <a routerLink="/inbox" routerLinkActive="active" class="nav-item">
           <span class="active-indicator"></span>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
           <span class="nav-label">Inbox</span>
@@ -414,6 +414,15 @@
           <span class="active-indicator"></span>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
           <span class="nav-label">Profitability</span>
+        </a>
+      }
+
+      @if (showCommon('communication')) {
+        <div class="nav-section-label">Communication</div>
+        <a routerLink="/inbox" routerLinkActive="active" (click)="closeMobileSidebar()" class="nav-item">
+          <span class="active-indicator"></span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          <span class="nav-label">Inbox</span>
         </a>
       }
 
