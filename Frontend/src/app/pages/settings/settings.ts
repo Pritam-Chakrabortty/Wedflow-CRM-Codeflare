@@ -1,4 +1,4 @@
-import { Component, HostListener, computed, inject, signal } from '@angular/core';
+import { Component, ElementRef, HostListener, computed, inject, signal, viewChild } from '@angular/core';
 import {
   BusinessCategoryConfig,
   BusinessFeatureKey,
@@ -15,6 +15,7 @@ import {
 })
 export class Settings {
   readonly cfg = inject(WorkspaceConfigService);
+  private readonly featuresPanel = viewChild<ElementRef<HTMLElement>>('featuresPanel');
 
   readonly businesses = this.cfg.businesses;
   readonly platformFeatures = this.cfg.commonFeatures;
@@ -41,6 +42,20 @@ export class Settings {
   onEscape(): void {
     this.managingBusinessKey.set(null);
     this.pendingDisableBiz.set(null);
+  }
+
+  openManageFeatures(key: BusinessKey): void {
+    if (this.managingBusinessKey() === key) {
+      this.managingBusinessKey.set(null);
+      return;
+    }
+    this.managingBusinessKey.set(key);
+    setTimeout(() => {
+      this.featuresPanel()?.nativeElement.scrollIntoView({
+        behavior: 'smooth',
+        block: 'nearest',
+      });
+    }, 30);
   }
 
   onToggleBusiness(biz: BusinessCategoryConfig): void {

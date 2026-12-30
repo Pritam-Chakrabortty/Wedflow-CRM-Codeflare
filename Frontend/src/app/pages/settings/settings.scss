@@ -134,6 +134,11 @@ h1 {
     }
   }
 
+  &.managing {
+    border-color: var(--sage);
+    box-shadow: 0 0 0 3px rgba(125, 143, 105, 0.16);
+  }
+
   h3 {
     margin: 0.9rem 0 0.4rem;
     font-family: 'Fraunces', 'Newsreader', Georgia, serif;
@@ -254,9 +259,21 @@ h1 {
   transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+.manage-btn.active {
+  background: var(--sage);
+  border-color: var(--sage);
+  color: #fff;
+
+  &:hover:not(:disabled) {
+    background: var(--sage-strong);
+  }
+}
+
 .biz-features-panel {
   margin-bottom: 1.5rem;
-  animation: wfOverlayFade 0.18s ease both;
+  border-color: var(--sage);
+  box-shadow: 0 6px 24px rgba(125, 143, 105, 0.14);
+  animation: wfDialogPop 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .biz-features-head {

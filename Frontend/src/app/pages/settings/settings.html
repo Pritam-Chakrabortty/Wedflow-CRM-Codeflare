@@ -18,7 +18,11 @@
 
   <div class="biz-grid">
     @for (biz of businesses(); track biz.key) {
-      <article class="biz-card" [class.disabled]="!biz.enabled">
+      <article
+        class="biz-card"
+        [class.disabled]="!biz.enabled"
+        [class.managing]="managingBusinessKey() === biz.key"
+      >
         <div class="biz-top">
           <span class="biz-icon" [class]="'biz-icon biz-icon--' + biz.key" aria-hidden="true">
             @switch (biz.key) {
@@ -99,10 +103,11 @@
           <button
             type="button"
             class="manage-btn"
+            [class.active]="managingBusinessKey() === biz.key"
             [disabled]="!biz.enabled"
-            (click)="managingBusinessKey.set(biz.key)"
+            (click)="openManageFeatures(biz.key)"
           >
-            Manage Features
+            {{ managingBusinessKey() === biz.key ? 'Managing' : 'Manage Features' }}
           </button>
         </div>
       </article>
@@ -111,7 +116,7 @@
 </section>
 
 @if (managingBusiness(); as biz) {
-  <section class="panel biz-features-panel" aria-label="Manage business features">
+  <section #featuresPanel class="panel biz-features-panel" aria-label="Manage business features">
     <div class="biz-features-head">
       <div class="biz-features-title">
         <span class="biz-icon" [class]="'biz-icon biz-icon--' + biz.key" aria-hidden="true">

@@ -1,0 +1,81 @@
+<header>
+  <div>
+    <h1>Tax Reports</h1>
+    <p class="sub">UAE VAT 5% return summaries and filing schedule</p>
+  </div>
+  <button type="button" class="outline-btn" (click)="exportCsv()">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+      <polyline points="7 10 12 15 17 10" />
+      <line x1="12" x2="12" y1="15" y2="3" />
+    </svg>
+    <span>Export CSV</span>
+  </button>
+</header>
+
+<div class="kpi-row">
+  <article class="kpi">
+    <span>Q4 Taxable Sales</span>
+    <strong>AED 382,400</strong>
+  </article>
+  <article class="kpi">
+    <span>Output VAT (5%)</span>
+    <strong>AED 19,120</strong>
+  </article>
+  <article class="kpi">
+    <span>Recoverable Input VAT</span>
+    <strong>AED 4,620</strong>
+  </article>
+  <article class="kpi">
+    <span>Net VAT Payable</span>
+    <strong>{{ money(q4Net()) }}</strong>
+  </article>
+</div>
+
+<section class="ai">
+  <strong>✦ WEDFLOW AI &middot; SIMULATED</strong>
+  <p>
+    WedFlow AI: Q4 VAT return ({{ money(q4Net()) }}) is ready for review ahead of Jan 28. Attach missing transport
+    receipts to claim an extra AED 160 in input tax credit.
+  </p>
+</section>
+
+<div class="filter-row">
+  <select class="filter-select" aria-label="Filter by filing status" [value]="statusFilter()" (change)="statusFilter.set($any($event.target).value)">
+    <option value="all">All status</option>
+    <option value="ready">Ready</option>
+    <option value="filed">Filed</option>
+    <option value="upcoming">Upcoming</option>
+  </select>
+</div>
+
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Period</th>
+        <th class="num-col">Taxable Sales</th>
+        <th class="num-col">Output VAT</th>
+        <th class="num-col">Input VAT</th>
+        <th class="num-col">Net Payable</th>
+        <th>Due Date</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (r of rows(); track r.period) {
+        <tr>
+          <td class="name-cell">{{ r.period }}</td>
+          <td class="num-col">{{ money(r.taxableSales) }}</td>
+          <td class="num-col">{{ money(r.outputVat) }}</td>
+          <td class="num-col">{{ money(r.inputVat) }}</td>
+          <td class="num-col"><strong>{{ money(r.netPayable) }}</strong></td>
+          <td>{{ r.dueDate }}</td>
+          <td>
+            <span class="tax-pill" [class]="'tax-pill tax-pill--' + r.status">{{ r.status }}</span>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

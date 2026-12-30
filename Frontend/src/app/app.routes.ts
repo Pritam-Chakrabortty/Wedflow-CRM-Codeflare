@@ -195,6 +195,32 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/budgets/budgets').then((m) => m.Budgets),
       },
       {
+        path: 'vendor-payments',
+        canActivate: [featureAccessGuard],
+        data: { commonFeature: 'finance', featureLabel: 'Vendor Payments' },
+        loadComponent: () =>
+          import('./pages/vendor-payments/vendor-payments').then((m) => m.VendorPayments),
+      },
+      {
+        path: 'refunds',
+        canActivate: [featureAccessGuard],
+        data: { commonFeature: 'finance', featureLabel: 'Refunds' },
+        loadComponent: () => import('./pages/refunds/refunds').then((m) => m.Refunds),
+      },
+      {
+        path: 'tax-reports',
+        canActivate: [featureAccessGuard],
+        data: { commonFeature: 'finance', featureLabel: 'Tax Reports' },
+        loadComponent: () => import('./pages/tax-reports/tax-reports').then((m) => m.TaxReports),
+      },
+      {
+        path: 'profitability',
+        canActivate: [featureAccessGuard],
+        data: { commonFeature: 'finance', featureLabel: 'Profitability' },
+        loadComponent: () =>
+          import('./pages/profitability/profitability').then((m) => m.Profitability),
+      },
+      {
         path: 'clients',
         canActivate: [featureAccessGuard],
         data: { commonFeature: 'crm', featureLabel: 'CRM & Customers' },

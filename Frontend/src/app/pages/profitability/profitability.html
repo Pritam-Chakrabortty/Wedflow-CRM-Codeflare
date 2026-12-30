@@ -1,0 +1,60 @@
+<header>
+  <div>
+    <h1>Profitability</h1>
+    <p class="sub">Gross &amp; net margin breakdown across business lines &mdash; Q4 2026</p>
+  </div>
+</header>
+
+<div class="kpi-row">
+  <article class="kpi">
+    <span>Total Revenue</span>
+    <strong>{{ money(totals().revenue) }}</strong>
+  </article>
+  <article class="kpi">
+    <span>Direct Costs</span>
+    <strong>{{ money(totals().cost) }}</strong>
+  </article>
+  <article class="kpi">
+    <span>Net Profit</span>
+    <strong>{{ money(totals().profit) }}</strong>
+  </article>
+  <article class="kpi">
+    <span>Blended Margin</span>
+    <strong>{{ overallMargin() }}%</strong>
+  </article>
+</div>
+
+<section class="ai">
+  <strong>✦ WEDFLOW AI &middot; SIMULATED</strong>
+  <p>
+    WedFlow AI: Rental Businesses leads with a 72.7% margin, while Event Production sits at 48.8% due to third-party AV
+    rigging costs. Renegotiating annual rigging retainers could lift net profit by ~AED 9,400/quarter.
+  </p>
+</section>
+
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Business Line</th>
+        <th class="num-col">Revenue</th>
+        <th class="num-col">Direct Cost</th>
+        <th class="num-col">Net Profit</th>
+        <th class="num-col">Margin</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (l of lines(); track l.category) {
+        <tr>
+          <td class="name-cell">{{ l.category }}</td>
+          <td class="num-col">{{ money(l.revenue) }}</td>
+          <td class="num-col">{{ money(l.directCost) }}</td>
+          <td class="num-col"><strong>{{ money(l.netProfit) }}</strong></td>
+          <td class="num-col">
+            <span class="margin-pill" [class.high]="l.marginPct >= 60">{{ l.marginPct }}%</span>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
