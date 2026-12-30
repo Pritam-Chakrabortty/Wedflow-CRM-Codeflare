@@ -4,24 +4,26 @@
     <div>
       <h1 class="wf-page-title">{{ greeting() }}, {{ userName() }}</h1>
       <p class="wf-page-subtitle">
-        Wedding Studio &middot; Here's what's happening across your business.
+        {{ activeBusinessLabel() }} &middot; Here's what's happening across your business.
       </p>
     </div>
 
     <div class="wf-dashboard__actions">
-      <div class="wf-range" role="group" aria-label="Date range">
-        @for (r of ranges; track r.id) {
-          <button
-            type="button"
-            class="wf-range__btn"
-            [class.wf-range__btn--active]="range() === r.id"
-            (click)="setRange(r.id)"
-            [attr.aria-pressed]="range() === r.id"
-          >
-            {{ r.label }}
-          </button>
-        }
-      </div>
+      @if (hasAnyBusiness()) {
+        <div class="wf-range" role="group" aria-label="Date range">
+          @for (r of ranges; track r.id) {
+            <button
+              type="button"
+              class="wf-range__btn"
+              [class.wf-range__btn--active]="range() === r.id"
+              (click)="setRange(r.id)"
+              [attr.aria-pressed]="range() === r.id"
+            >
+              {{ r.label }}
+            </button>
+          }
+        </div>
+      }
 
       <!-- Notification Bell -->
       <div class="wf-notif-wrap">
@@ -69,20 +71,35 @@
         }
       </div>
 
-      <a routerLink="/bookings" class="wf-btn wf-btn--primary">
-        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24"
-          fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M5 12h14"></path>
-          <path d="M12 5v14"></path>
-        </svg>
-        New booking
-      </a>
+      @if (hasAnyBusiness() && showBookings()) {
+        <a routerLink="/bookings" class="wf-btn wf-btn--primary">
+          <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24"
+            fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 12h14"></path>
+            <path d="M12 5v14"></path>
+          </svg>
+          New booking
+        </a>
+      }
     </div>
   </header>
 
-  <!-- ======================= 6 KPI Cards ======================= -->
+  @if (!hasAnyBusiness()) {
+    <article class="wf-card wf-panel" style="text-align: center; padding: 3rem 1.5rem; margin-top: 1rem;">
+      <h2 style="margin: 0 0 0.5rem;">No Business Categories Enabled</h2>
+      <p style="margin: 0 auto 1.35rem; max-width: 30rem; color: #6b6e72;">
+        All business categories for this company are currently disabled. All existing data is preserved. Enable at least
+        one business in <strong>Business &amp; Feature Management</strong> to view its workspace and dashboard.
+      </p>
+      <a routerLink="/settings" class="wf-btn wf-btn--primary" style="display: inline-flex;">
+        Open Business &amp; Feature Management
+      </a>
+    </article>
+  } @else {
+
+  <!-- ======================= Dynamic KPI Cards ======================= -->
   <div class="wf-kpi-grid">
-    @for (kpi of kpis(); track kpi.id) {
+    @for (kpi of visibleKpis(); track kpi.id) {
       <a [routerLink]="kpi.link" class="wf-card wf-stat-card">
         <div class="wf-stat-card__top">
           <span class="wf-stat-card__icon" aria-hidden="true">
@@ -125,7 +142,9 @@
   </div>
 
   <!-- ======================= Charts row 1 ======================= -->
+  @if (showFinance() || showBookings()) {
   <div class="wf-grid wf-grid--main">
+    @if (showFinance()) {
     <article class="wf-card wf-panel">
       <header class="wf-panel__head">
         <div>
@@ -204,7 +223,9 @@
         </svg>
       </div>
     </article>
+    }
 
+    @if (showBookings()) {
     <article class="wf-card wf-panel">
       <header class="wf-panel__head">
         <div>
@@ -259,10 +280,14 @@
         </ul>
       </div>
     </article>
+    }
   </div>
+  }
 
   <!-- ======================= Charts row 2 ======================= -->
+  @if (showBookings() || (showFinance() && showAnalytics())) {
   <div class="wf-grid wf-grid--secondary">
+    @if (showBookings()) {
     <article class="wf-card wf-panel">
       <header class="wf-panel__head">
         <div>
@@ -295,7 +320,9 @@
         }
       </div>
     </article>
+    }
 
+    @if (showFinance() && showAnalytics()) {
     <article class="wf-card wf-panel">
       <header class="wf-panel__head">
         <div>
@@ -323,10 +350,13 @@
         }
       </ul>
     </article>
+    }
   </div>
+  }
 
   <!-- ======================= Lists row ======================= -->
   <div class="wf-grid wf-grid--lists">
+    @if (showCalendar()) {
     <article class="wf-card wf-panel">
       <header class="wf-panel__head">
         <div>
@@ -359,6 +389,7 @@
         }
       </ul>
     </article>
+    }
 
     <article class="wf-card wf-panel">
       <header class="wf-panel__head">
@@ -387,13 +418,14 @@
       </ul>
     </article>
 
+    @if (showTeam()) {
     <article class="wf-card wf-panel">
       <header class="wf-panel__head">
         <div>
           <h2>Team workload</h2>
           <p class="wf-panel__sub">Current capacity</p>
         </div>
-        <a routerLink="/users" class="wf-linklike">Team</a>
+        <a routerLink="/team-management" class="wf-linklike">Team</a>
       </header>
 
       <ul class="wf-team-list">
@@ -416,6 +448,7 @@
         }
       </ul>
     </article>
+    }
   </div>
 
   <!-- ======================= AI Insights ======================= -->
@@ -453,4 +486,5 @@
       }
     </div>
   </article>
+  }
 </section>

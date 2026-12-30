@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { Auth } from '../../services/auth';
 import { DashboardService } from '../../services/dashboard.service';
+import { BusinessKey, WorkspaceConfigService } from '../../services/workspace-config.service';
 
 export type DashboardRange = '7d' | '30d' | '90d';
 
@@ -79,6 +80,120 @@ interface AiInsightItem {
 export class Dashboard implements OnInit {
   private readonly dashboardService = inject(DashboardService);
   private readonly auth = inject(Auth);
+  readonly cfg = inject(WorkspaceConfigService);
+
+  readonly hasAnyBusiness = this.cfg.hasAnyBusinessEnabled;
+  readonly activeBusinessLabel = this.cfg.activeBusinessLabel;
+  readonly showFinance = computed(() => this.cfg.isCommonEnabled('finance'));
+  readonly showBookings = computed(() => this.cfg.isCommonEnabled('bookings'));
+  readonly showProjects = computed(() => this.cfg.isCommonEnabled('projects'));
+  readonly showCrm = computed(() => this.cfg.isCommonEnabled('crm'));
+  readonly showCalendar = computed(() => this.cfg.isCommonEnabled('calendar'));
+  readonly showTeam = computed(() => this.cfg.isCommonEnabled('team'));
+  readonly showAnalytics = computed(() => this.cfg.isBusinessFeatureEnabled('analytics'));
+
+  private readonly businessMetrics: Record<
+    BusinessKey,
+    { revenue: number; bookings: number; projects: number; pending: number; enquiries: number; events: number; color: string }
+  > = {
+    'luxury-planner': { revenue: 68500, bookings: 18, projects: 4, pending: 14200, enquiries: 12, events: 3, color: '#c9a662' },
+    'videography': { revenue: 42000, bookings: 14, projects: 3, pending: 8400, enquiries: 8, events: 2, color: '#5b7a94' },
+    'event-production': { revenue: 53200, bookings: 12, projects: 3, pending: 9800, enquiries: 6, events: 2, color: '#b4554a' },
+    'wedding-studio': { revenue: 57000, bookings: 21, projects: 4, pending: 11200, enquiries: 11, events: 3, color: '#7d8f69' },
+    'rental-business': { revenue: 29400, bookings: 16, projects: 2, pending: 4100, enquiries: 5, events: 2, color: '#b07b2e' },
+    'venue': { revenue: 74800, bookings: 15, projects: 3, pending: 12500, enquiries: 9, events: 3, color: '#7c6ea8' },
+  };
+
+  readonly activeMetricList = computed(() => {
+    const enabled = this.cfg.enabledBusinesses();
+    const active = this.cfg.activeBusiness();
+    const target = active === 'all' ? enabled : enabled.filter((b) => b.key === active);
+    return target.map((b) => ({ biz: b, ...this.businessMetrics[b.key] }));
+  });
+
+  readonly visibleKpis = computed<KpiCard[]>(() => {
+    const rows = this.activeMetricList();
+    const totals = rows.reduce(
+      (acc, r) => ({
+        revenue: acc.revenue + r.revenue,
+        bookings: acc.bookings + r.bookings,
+        projects: acc.projects + r.projects,
+        pending: acc.pending + r.pending,
+        enquiries: acc.enquiries + r.enquiries,
+        events: acc.events + r.events,
+      }),
+      { revenue: 0, bookings: 0, projects: 0, pending: 0, enquiries: 0, events: 0 },
+    );
+
+    const cards: KpiCard[] = [];
+    if (this.showFinance()) {
+      cards.push({
+        id: 'revenue',
+        label: 'Total Revenue',
+        value: `AED ${totals.revenue.toLocaleString('en-US')}`,
+        delta: 12.4,
+        deltaLabel: 'vs last period',
+        icon: 'wallet',
+        link: '/finance',
+      });
+    }
+    if (this.showBookings()) {
+      cards.push({
+        id: 'bookings',
+        label: 'Total Bookings',
+        value: String(totals.bookings),
+        delta: 8.1,
+        deltaLabel: 'vs last period',
+        icon: 'calendar-check',
+        link: '/bookings',
+      });
+    }
+    if (this.showProjects()) {
+      cards.push({
+        id: 'projects',
+        label: 'Active Projects',
+        value: String(totals.projects),
+        delta: 3.2,
+        deltaLabel: 'new this week',
+        icon: 'folder',
+        link: '/task-management',
+      });
+    }
+    if (this.showFinance()) {
+      cards.push({
+        id: 'pending',
+        label: 'Pending Payments',
+        value: `AED ${totals.pending.toLocaleString('en-US')}`,
+        delta: -4.6,
+        deltaLabel: 'improving',
+        icon: 'credit-card',
+        link: '/payments',
+      });
+    }
+    if (this.showCrm()) {
+      cards.push({
+        id: 'enquiries',
+        label: 'New Enquiries',
+        value: String(totals.enquiries),
+        delta: 21.0,
+        deltaLabel: 'vs last period',
+        icon: 'users',
+        link: '/clients',
+      });
+    }
+    if (this.showCalendar()) {
+      cards.push({
+        id: 'events',
+        label: 'Upcoming Events',
+        value: String(totals.events),
+        delta: 0,
+        deltaLabel: 'next 30 days',
+        icon: 'calendar',
+        link: '/bookings',
+      });
+    }
+    return cards;
+  });
 
   readonly loading = signal(true);
   readonly range = signal<DashboardRange>('30d');
@@ -321,10 +436,14 @@ export class Dashboard implements OnInit {
     Math.max(...this.monthlyBookings().map((b) => b.value), 1)
   );
 
-  // Business performance by category (matching screenshot)
-  readonly categoryPerformance = signal<CategoryPerf[]>([
-    { label: 'Studio', value: 57000, color: '#7d8f69' },
-  ]);
+  // Business performance by category (driven by enabled / active businesses)
+  readonly categoryPerformance = computed<CategoryPerf[]>(() =>
+    this.activeMetricList().map((r) => ({
+      label: r.biz.shortName,
+      value: r.revenue,
+      color: r.color,
+    })),
+  );
 
   readonly maxCategoryValue = computed(() =>
     Math.max(...this.categoryPerformance().map((c) => c.value), 1)
@@ -642,7 +761,6 @@ export class Dashboard implements OnInit {
       this.kpis.set(p.kpis);
       this.statusRaw.set(p.status);
       this.monthlyBookings.set(p.bars);
-      this.categoryPerformance.set([{ label: 'Studio', value: p.cat, color: '#7d8f69' }]);
     }
   }
 

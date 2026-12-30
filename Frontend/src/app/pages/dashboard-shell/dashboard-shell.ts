@@ -3,13 +3,11 @@ import { Router, RouterOutlet, RouterLink, RouterLinkActive } from '@angular/rou
 import { Sidebar } from '../../components/sidebar/sidebar';
 import { CrmBreadcrumb } from '../../components/crm-breadcrumb/crm-breadcrumb';
 import { Auth } from '../../services/auth';
-
-interface OrgOption {
-  id: string;
-  name: string;
-  plan: string;
-  meta: string;
-}
+import {
+  BusinessKey,
+  OrgOption,
+  WorkspaceConfigService,
+} from '../../services/workspace-config.service';
 
 @Component({
   selector: 'app-dashboard-shell',
@@ -21,28 +19,18 @@ interface OrgOption {
 export class DashboardShell implements OnInit {
   private readonly auth = inject(Auth);
   private readonly router = inject(Router);
+  readonly cfg = inject(WorkspaceConfigService);
   sidebar = viewChild(Sidebar);
 
-  readonly organizations: OrgOption[] = [
-    { id: 'org-a', name: 'Company A · Lumiere Studio', plan: 'Growth plan', meta: '1 businesses · 12 members' },
-    { id: 'org-b', name: 'Company B · Amara Events & Venues', plan: 'Scale plan', meta: '3 businesses · 18 members' },
-    { id: 'org-c', name: 'Company C · ABC Event Group (All 6)', plan: 'Enterprise plan', meta: '6 businesses · 45 members' },
-  ];
-
-  readonly categories: string[] = [
-    'All businesses',
-    'Wedding Studio',
-    'Videography',
-    'Luxury Planner',
-    'Event Production',
-    'Rental Business',
-    'Venue',
-  ];
+  readonly organizations = this.cfg.organizations;
+  readonly selectedOrg = this.cfg.selectedOrg;
+  readonly enabledBusinesses = this.cfg.enabledBusinesses;
+  readonly activeBusiness = this.cfg.activeBusiness;
+  readonly activeBusinessLabel = this.cfg.activeBusinessLabel;
+  readonly hasAnyBusinessEnabled = this.cfg.hasAnyBusinessEnabled;
 
   readonly units: string[] = ['All Units', 'Kolkata HQ', 'Mumbai Unit', 'Destination Team'];
 
-  selectedOrg = signal<OrgOption>(this.organizations[0]);
-  selectedCategory = signal<string>('Wedding Studio');
   selectedUnit = signal<string>('All Units');
   searchQuery = signal<string>('');
 
@@ -86,7 +74,7 @@ export class DashboardShell implements OnInit {
   }
 
   selectOrg(org: OrgOption): void {
-    this.selectedOrg.set(org);
+    this.cfg.selectOrg(org.id);
     this.orgMenuOpen.set(false);
   }
 
@@ -96,8 +84,8 @@ export class DashboardShell implements OnInit {
     this.categoryMenuOpen.set(next);
   }
 
-  selectCategory(cat: string): void {
-    this.selectedCategory.set(cat);
+  selectCategory(cat: 'all' | BusinessKey): void {
+    this.cfg.setActiveBusiness(cat);
     this.categoryMenuOpen.set(false);
   }
 

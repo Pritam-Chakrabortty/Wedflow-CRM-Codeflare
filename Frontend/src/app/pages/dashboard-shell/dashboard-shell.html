@@ -62,16 +62,23 @@
             <span class="wf-switcher__cat-icon">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m14.31 8 5.74 9.94"/><path d="M9.69 8h11.48"/></svg>
             </span>
-            <span class="wf-switcher__label">{{ selectedCategory() }}</span>
+            <span class="wf-switcher__label">{{ activeBusinessLabel() }}</span>
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
           </button>
           @if (categoryMenuOpen()) {
             <div class="wf-dd__menu">
-              <p class="wf-dd__heading">Business category</p>
-              @for (cat of categories; track cat) {
-                <button type="button" class="wf-dd__item" [class.wf-dd__item--active]="selectedCategory() === cat" (click)="selectCategory(cat)">
-                  {{ cat }}
+              <p class="wf-dd__heading">Enabled businesses</p>
+              @if (hasAnyBusinessEnabled()) {
+                <button type="button" class="wf-dd__item" [class.wf-dd__item--active]="activeBusiness() === 'all'" (click)="selectCategory('all')">
+                  All Businesses
                 </button>
+                @for (biz of enabledBusinesses(); track biz.key) {
+                  <button type="button" class="wf-dd__item" [class.wf-dd__item--active]="activeBusiness() === biz.key" (click)="selectCategory(biz.key)">
+                    {{ biz.name }}
+                  </button>
+                }
+              } @else {
+                <a routerLink="/settings" class="wf-dd__item" (click)="closeAllMenus()">Enable a business &rarr;</a>
               }
             </div>
           }

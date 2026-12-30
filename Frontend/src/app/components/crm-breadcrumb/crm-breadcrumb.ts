@@ -10,6 +10,7 @@ export interface CrmCrumb {
 
 const ROUTE_LABELS: Record<string, string> = {
   '/dashboard': 'Dashboard',
+  '/feature-disabled': 'Feature Not Enabled',
   '/ai': 'WedFlow AI',
   '/services-packages': 'Services & Packages',
   '/quotations': 'Quotations',
