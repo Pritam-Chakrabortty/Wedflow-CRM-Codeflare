@@ -239,6 +239,41 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/automation/automation').then((m) => m.Automation),
       },
       {
+        path: 'documents',
+        canActivate: [featureAccessGuard],
+        data: {
+          commonFeature: 'documents',
+          section: 'Documents & Media',
+          title: 'Documents',
+          featureLabel: 'Documents',
+        },
+        loadComponent: () => import('./pages/coming-soon/coming-soon').then((m) => m.ComingSoon),
+      },
+      {
+        path: 'media-storage',
+        canActivate: [featureAccessGuard],
+        data: {
+          commonFeature: 'documents',
+          section: 'Documents & Media',
+          title: 'Media Storage',
+          featureLabel: 'Media Storage',
+        },
+        loadComponent: () => import('./pages/coming-soon/coming-soon').then((m) => m.ComingSoon),
+      },
+      {
+        path: 'reports',
+        data: {
+          section: 'Reports & Analytics',
+          title: 'Reports & Analytics',
+          featureLabel: 'Reports & Analytics',
+        },
+        loadComponent: () => import('./pages/coming-soon/coming-soon').then((m) => m.ComingSoon),
+      },
+      {
+        path: 'workspace/:feature',
+        loadComponent: () => import('./pages/coming-soon/coming-soon').then((m) => m.ComingSoon),
+      },
+      {
         path: 'clients',
         canActivate: [featureAccessGuard],
         data: { commonFeature: 'crm', featureLabel: 'CRM & Customers' },

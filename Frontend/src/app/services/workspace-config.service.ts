@@ -356,29 +356,29 @@ export class WorkspaceConfigService {
   private buildFeaturesForBusiness(key: BusinessKey): BusinessFeatureConfig[] {
     const base: BusinessFeatureConfig[] = [
       { key: 'dashboard', name: 'Dashboard', route: '/dashboard', enabled: true, locked: true },
-      { key: 'shoot-management', name: 'Shoot Management', route: '/bookings', enabled: true },
+      { key: 'shoot-management', name: 'Shoot Management', route: '/workspace/shoot-management', enabled: true },
       {
         key: 'packages',
         name: key === 'wedding-studio' ? 'Photography Packages' : 'Packages',
-        route: '/services-packages',
+        route: '/workspace/packages',
         enabled: true,
       },
-      { key: 'crew-assignment', name: 'Crew Assignment', route: '/crew-assignments', enabled: true },
-      { key: 'photo-selection', name: 'Photo Selection', route: '/storage', enabled: true },
-      { key: 'editing-workflow', name: 'Editing Workflow', route: '/production', enabled: true },
-      { key: 'album-design', name: 'Album Design', route: '/workflow-board', enabled: true },
-      { key: 'quality-control', name: 'Quality Control', route: '/production', enabled: true },
-      { key: 'client-gallery', name: 'Client Gallery', route: '/storage', enabled: true },
-      { key: 'media-storage', name: 'Media Storage', route: '/storage', enabled: true },
-      { key: 'archive-management', name: 'Archive Management', route: '/storage', enabled: true },
-      { key: 'analytics', name: 'Analytics', route: '/performance', enabled: true },
+      { key: 'crew-assignment', name: 'Crew Assignment', route: '/workspace/crew-assignment', enabled: true },
+      { key: 'photo-selection', name: 'Photo Selection', route: '/workspace/photo-selection', enabled: true },
+      { key: 'editing-workflow', name: 'Editing Workflow', route: '/workspace/editing-workflow', enabled: true },
+      { key: 'album-design', name: 'Album Design', route: '/workspace/album-design', enabled: true },
+      { key: 'quality-control', name: 'Quality Control', route: '/workspace/quality-control', enabled: true },
+      { key: 'client-gallery', name: 'Client Gallery', route: '/workspace/client-gallery', enabled: true },
+      { key: 'media-storage', name: 'Media Storage', route: '/workspace/media-storage', enabled: true },
+      { key: 'archive-management', name: 'Archive Management', route: '/workspace/archive-management', enabled: true },
+      { key: 'analytics', name: 'Analytics', route: '/workspace/analytics', enabled: true },
     ];
 
     if (GEAR_SUPPORTED_BUSINESSES.has(key)) {
       base.push({
         key: 'gear-management',
         name: 'Gear Management',
-        route: '/equipment',
+        route: '/workspace/gear-management',
         enabled: true,
         badge: 'Equipment & Packages',
       });

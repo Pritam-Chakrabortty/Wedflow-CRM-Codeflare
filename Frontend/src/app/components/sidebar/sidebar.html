@@ -222,17 +222,25 @@
       <!-- DOCUMENTS & MEDIA -->
       @if (showCommon('documents')) {
         <div class="nav-section-label">Documents &amp; Media</div>
-        <a routerLink="/storage" class="nav-item">
+        <a routerLink="/documents" routerLinkActive="active" class="nav-item">
           <span class="active-indicator"></span>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>
           <span class="nav-label">Documents</span>
         </a>
-        <a routerLink="/storage" routerLinkActive="active" class="nav-item">
+        <a routerLink="/media-storage" routerLinkActive="active" class="nav-item">
           <span class="active-indicator"></span>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21"/></svg>
           <span class="nav-label">Media Storage</span>
         </a>
       }
+
+      <!-- REPORTS & ANALYTICS -->
+      <div class="nav-section-label">Reports &amp; Analytics</div>
+      <a routerLink="/reports" routerLinkActive="active" class="nav-item">
+        <span class="active-indicator"></span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+        <span class="nav-label">Reports &amp; Analytics</span>
+      </a>
 
       <!-- BUSINESS WORKSPACE -->
       @if (hasAnyBusiness()) {
@@ -435,6 +443,27 @@
           <span class="nav-label">Automation</span>
         </a>
       }
+
+      @if (showCommon('documents')) {
+        <div class="nav-section-label">Documents &amp; Media</div>
+        <a routerLink="/documents" routerLinkActive="active" (click)="closeMobileSidebar()" class="nav-item">
+          <span class="active-indicator"></span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>
+          <span class="nav-label">Documents</span>
+        </a>
+        <a routerLink="/media-storage" routerLinkActive="active" (click)="closeMobileSidebar()" class="nav-item">
+          <span class="active-indicator"></span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21"/></svg>
+          <span class="nav-label">Media Storage</span>
+        </a>
+      }
+
+      <div class="nav-section-label">Reports &amp; Analytics</div>
+      <a routerLink="/reports" routerLinkActive="active" (click)="closeMobileSidebar()" class="nav-item">
+        <span class="active-indicator"></span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+        <span class="nav-label">Reports &amp; Analytics</span>
+      </a>
 
       @if (hasAnyBusiness()) {
         <div class="nav-section-label">{{ activeBusinessLabel() }}</div>
