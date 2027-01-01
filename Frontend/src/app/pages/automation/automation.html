@@ -1,0 +1,240 @@
+<header class="page-head">
+  <div>
+    <h1>Automation Rules</h1>
+    <p class="sub">Trigger-based automated messaging &middot; {{ rules().length }} records</p>
+  </div>
+  <div class="head-actions">
+    <button type="button" class="outline-btn" (click)="exportCsv()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+        <polyline points="7 10 12 15 17 10" />
+        <line x1="12" x2="12" y1="15" y2="3" />
+      </svg>
+      <span>Export</span>
+    </button>
+    <button type="button" class="solid" (click)="openModal()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+        <path d="M12 5v14" />
+        <path d="M5 12h14" />
+      </svg>
+      <span>Add record</span>
+    </button>
+  </div>
+</header>
+
+<section class="ai" aria-label="WedFlow AI insight">
+  <strong>&#10022; WEDFLOW AI &middot; SIMULATED</strong>
+  <p>
+    WedFlow AI: {{ activeCount() }} of {{ rules().length }} automation rules are active and firing correctly.
+    The post-event review rule is off &mdash; enabling it could recover ~15% more reviews.
+  </p>
+</section>
+
+<div class="search-wrap">
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+    <circle cx="11" cy="11" r="8" />
+    <path d="m21 21-4.3-4.3" />
+  </svg>
+  <input
+    class="search"
+    type="search"
+    [ngModel]="search()"
+    (ngModelChange)="search.set($event)"
+    placeholder="Search automation rules..."
+    aria-label="Search automation rules"
+  />
+</div>
+
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        @for (col of columns; track col.key) {
+          <th [attr.aria-sort]="sortKey() === col.key ? (sortDir() === 1 ? 'ascending' : 'descending') : 'none'">
+            <button type="button" class="sort-btn" (click)="sort(col.key)">
+              <span>{{ col.label }}</span>
+              <span class="sort-arrow" aria-hidden="true">
+                {{ sortKey() === col.key ? (sortDir() === 1 ? '↑' : '↓') : '↕' }}
+              </span>
+            </button>
+          </th>
+        }
+        <th class="actions-head" aria-label="Actions"></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (r of filteredRows(); track r.id) {
+        <tr>
+          <td class="name-cell">{{ r.name }}</td>
+          <td class="mono-cell">{{ r.trigger }}</td>
+          <td class="mono-cell">{{ r.action }}</td>
+          <td class="template-cell">{{ r.template || '—' }}</td>
+          <td>
+            <span class="channel-badge" [attr.data-channel]="r.channel">
+              {{ channelLabel(r.channel) }}
+            </span>
+          </td>
+          <td>
+            <button
+              type="button"
+              class="status-pill"
+              [class.active]="r.active"
+              (click)="toggleActive(r)"
+              [attr.title]="r.active ? 'Click to disable rule' : 'Click to enable rule'"
+            >
+              <span class="dot" aria-hidden="true"></span>
+              <span>{{ r.active ? 'Active' : 'Inactive' }}</span>
+            </button>
+          </td>
+          <td class="row-actions">
+            <button type="button" class="icon-btn" (click)="openModal(r)" aria-label="Edit rule">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M12 20h9" />
+                <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
+              </svg>
+            </button>
+            <button type="button" class="icon-btn danger" (click)="askDelete(r)" aria-label="Delete rule">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M3 6h18" />
+                <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+                <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+              </svg>
+            </button>
+          </td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="7" class="empty-cell">No automation rules match your search.</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
+
+@if (isModalOpen()) {
+  <div class="modal-overlay" (click)="closeModal()">
+    <form
+      class="modal"
+      #f="ngForm"
+      (ngSubmit)="save(f)"
+      (click)="$event.stopPropagation()"
+      (keydown.escape)="closeModal()"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="auto-modal-title"
+    >
+      <div class="modal-header">
+        <h2 id="auto-modal-title">{{ editingId() ? 'Edit record' : 'New record' }}</h2>
+        <button type="button" class="close-btn" (click)="closeModal()" aria-label="Close modal">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M18 6 6 18" />
+            <path d="m6 6 12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <label>
+          <span>Rule name <em>*</em></span>
+          <input
+            class="field"
+            name="name"
+            [(ngModel)]="form.name"
+            required
+            placeholder="e.g. Welcome new lead"
+          />
+        </label>
+
+        <label>
+          <span>Trigger event <em>*</em></span>
+          <input
+            class="field"
+            name="trigger"
+            [(ngModel)]="form.trigger"
+            required
+            placeholder="e.g. booking-approaching"
+          />
+          <small class="hint">e.g. booking-approaching</small>
+        </label>
+
+        <label>
+          <span>Action <em>*</em></span>
+          <select class="field" name="action" [(ngModel)]="form.action" required>
+            @for (opt of actionOptions; track opt.value) {
+              <option [value]="opt.value">{{ opt.label }}</option>
+            }
+          </select>
+        </label>
+
+        <label>
+          <span>Template</span>
+          <input
+            class="field"
+            name="template"
+            list="wf-template-suggestions"
+            [(ngModel)]="form.template"
+            placeholder="e.g. Quote follow-up"
+          />
+          <datalist id="wf-template-suggestions">
+            @for (tpl of templateSuggestions; track tpl) {
+              <option [value]="tpl"></option>
+            }
+          </datalist>
+        </label>
+
+        <label>
+          <span>Channel <em>*</em></span>
+          <select class="field" name="channel" [(ngModel)]="form.channel" required>
+            <option value="email">Email</option>
+            <option value="whatsapp">WhatsApp</option>
+            <option value="sms">SMS</option>
+          </select>
+        </label>
+
+        <label class="toggle-field">
+          <span>Active</span>
+          <span class="check-wrap">
+            <input type="checkbox" name="active" [(ngModel)]="form.active" />
+            <span>Enabled</span>
+          </span>
+        </label>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="outline-btn" (click)="closeModal()">Cancel</button>
+        <button type="submit" class="solid">{{ editingId() ? 'Save changes' : 'Create' }}</button>
+      </div>
+    </form>
+  </div>
+}
+
+@if (pendingDelete(); as target) {
+  <div class="modal-overlay" (click)="cancelDelete()">
+    <div
+      class="modal confirm-modal"
+      role="alertdialog"
+      aria-modal="true"
+      aria-labelledby="auto-delete-title"
+      (click)="$event.stopPropagation()"
+    >
+      <div class="modal-header">
+        <h2 id="auto-delete-title">Delete automation rule?</h2>
+        <button type="button" class="close-btn" (click)="cancelDelete()" aria-label="Close">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M18 6 6 18" />
+            <path d="m6 6 12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="confirm-body">
+        <p>
+          Are you sure you want to delete <strong>{{ target.name }}</strong>? This action cannot be undone.
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="outline-btn" (click)="cancelDelete()">Cancel</button>
+        <button type="button" class="danger-solid" (click)="confirmDelete()">Delete</button>
+      </div>
+    </div>
+  </div>
+}

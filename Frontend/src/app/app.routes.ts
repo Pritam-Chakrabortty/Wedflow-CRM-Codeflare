@@ -233,6 +233,12 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/templates/templates').then((m) => m.Templates),
       },
       {
+        path: 'automation',
+        canActivate: [featureAccessGuard],
+        data: { commonFeature: 'communication', featureLabel: 'Automation' },
+        loadComponent: () => import('./pages/automation/automation').then((m) => m.Automation),
+      },
+      {
         path: 'clients',
         canActivate: [featureAccessGuard],
         data: { commonFeature: 'crm', featureLabel: 'CRM & Customers' },
