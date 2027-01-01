@@ -113,11 +113,68 @@
           <input type="search" placeholder="Search anything..." [value]="searchQuery()" (input)="searchQuery.set($any($event.target).value)" />
         </label>
 
-        <!-- Bell Icon -->
-        <a routerLink="/crew-assignments" class="wf-topbar-icon-btn" aria-label="Notifications">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
-          <span class="wf-topbar-badge">3</span>
-        </a>
+        <!-- Bell Icon / Notifications Dropdown -->
+        <div class="wf-dd">
+          <button
+            type="button"
+            class="wf-topbar-icon-btn"
+            aria-label="Notifications"
+            (click)="toggleNotifMenu()"
+            [attr.aria-expanded]="notifMenuOpen()"
+          >
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+            @if (unreadCount() > 0) {
+              <span class="wf-topbar-badge">{{ unreadCount() }}</span>
+            }
+          </button>
+          @if (notifMenuOpen()) {
+            <div class="wf-dd__menu wf-dd__menu--right wf-dd__menu--notifs" role="menu" aria-label="Notifications">
+              <div class="wf-notif-head">
+                <span class="wf-dd__heading wf-notif-head__label">Notifications</span>
+                <button type="button" class="wf-notif-mark" (click)="markAllRead()" [disabled]="unreadCount() === 0">
+                  Mark all read
+                </button>
+              </div>
+              <div class="wf-notif-list">
+                @for (n of notifications(); track n.id) {
+                  <button
+                    type="button"
+                    class="wf-notif-item"
+                    [class.wf-notif-item--unread]="n.unread"
+                    (click)="openNotification(n)"
+                  >
+                    <span class="wf-notif-icon" aria-hidden="true">
+                      @switch (n.icon) {
+                        @case ('booking') {
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/><path d="m9 16 2 2 4-4"/></svg>
+                        }
+                        @case ('payment') {
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
+                        }
+                        @case ('enquiry') {
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="10" cy="8" r="4"/><path d="M2 20a8 8 0 0 1 11.4-7.2"/><circle cx="17.5" cy="16.5" r="2.5"/><path d="m19.5 18.5 2 2"/></svg>
+                        }
+                        @case ('contract') {
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8"/><path d="M8 17h5"/></svg>
+                        }
+                        @default {
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21"/></svg>
+                        }
+                      }
+                    </span>
+                    <span class="wf-notif-body">
+                      <span class="wf-notif-top">
+                        <strong>{{ n.title }}</strong>
+                        <span class="wf-notif-time">{{ n.time }}</span>
+                      </span>
+                      <span class="wf-notif-msg">{{ n.message }}</span>
+                    </span>
+                  </button>
+                }
+              </div>
+            </div>
+          }
+        </div>
 
         <!-- AI Pill -->
         <a routerLink="/dashboard" class="wf-ai-pill">
@@ -133,19 +190,37 @@
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
           </button>
           @if (userMenuOpen()) {
-            <div class="wf-dd__menu wf-dd__menu--right">
-              <button type="button" class="wf-dd__item" (click)="toggleTheme(); closeAllMenus()">
-                {{ isDarkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode' }}
-              </button>
-              <a routerLink="/settings" class="wf-dd__item" (click)="closeAllMenus()">Settings</a>
-              <button type="button" class="wf-dd__item wf-dd__item--danger" (click)="logout()">Sign out</button>
+            <div class="wf-dd__menu wf-dd__menu--right wf-dd__menu--user" role="menu">
+              <div class="wf-user-dd-head"></div>
+              <div class="wf-user-dd-group">
+                <a routerLink="/settings" class="wf-dd__item wf-user-dd-item" (click)="closeAllMenus()">Profile &amp; settings</a>
+                <a routerLink="/settings" class="wf-dd__item wf-user-dd-item" (click)="closeAllMenus()">Organisation</a>
+              </div>
+              <div class="wf-user-dd-divider"></div>
+              <p class="wf-dd__heading wf-user-dd-heading">External portals (demo)</p>
+              <div class="wf-user-dd-group">
+                <a routerLink="/dashboard" class="wf-dd__item wf-user-dd-item" (click)="closeAllMenus()">Client portal</a>
+                <a routerLink="/freelancerlogin" class="wf-dd__item wf-user-dd-item" (click)="closeAllMenus()">Freelancer portal</a>
+                <a routerLink="/vendor-payments" class="wf-dd__item wf-user-dd-item" (click)="closeAllMenus()">Vendor portal</a>
+              </div>
+              <div class="wf-user-dd-divider"></div>
+              <div class="wf-user-dd-group">
+                <button type="button" class="wf-dd__item wf-user-dd-item wf-dd__item--danger wf-dd__item--icon" (click)="logout()">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                    <polyline points="16 17 21 12 16 7"/>
+                    <line x1="21" x2="9" y1="12" y2="12"/>
+                  </svg>
+                  <span>Sign out</span>
+                </button>
+              </div>
             </div>
           }
         </div>
       </div>
     </header>
 
-    @if (orgMenuOpen() || categoryMenuOpen() || unitMenuOpen() || userMenuOpen()) {
+    @if (orgMenuOpen() || categoryMenuOpen() || unitMenuOpen() || notifMenuOpen() || userMenuOpen()) {
       <div class="wf-dd-backdrop" (click)="closeAllMenus()"></div>
     }
 
