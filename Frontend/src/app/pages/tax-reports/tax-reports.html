@@ -1,0 +1,231 @@
+<header>
+  <div>
+    <h1>Tax Reports</h1>
+    <p class="sub">VAT position and filing summary &mdash; simulated figures</p>
+  </div>
+  <button type="button" class="outline-btn" (click)="exportFilingPack()">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+      <polyline points="7 10 12 15 17 10" />
+      <line x1="12" x2="12" y1="15" y2="3" />
+    </svg>
+    <span>Export filing pack</span>
+  </button>
+</header>
+
+<section class="kpi-grid" aria-label="VAT summary KPIs">
+  <article class="kpi-card">
+    <div class="kpi-top">
+      <span class="kpi-icon" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+          <rect width="16" height="20" x="4" y="2" rx="2" />
+          <path d="M12 7v10" />
+          <path d="M14.5 9.5c0-.9-1.1-1.5-2.5-1.5s-2.5.6-2.5 1.5 1.1 1.5 2.5 1.5 2.5.6 2.5 1.5-1.1 1.5-2.5 1.5-2.5-.6-2.5-1.5" />
+        </svg>
+      </span>
+    </div>
+    <div class="kpi-val">{{ money(totalCollected()) }}</div>
+    <div class="kpi-label">VAT collected (output)</div>
+    <div class="kpi-note">on issued invoices</div>
+  </article>
+
+  <article class="kpi-card">
+    <div class="kpi-top">
+      <span class="kpi-icon" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+          <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1" />
+          <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" />
+        </svg>
+      </span>
+    </div>
+    <div class="kpi-val">{{ money(totalRecoverable()) }}</div>
+    <div class="kpi-label">VAT recoverable (input)</div>
+    <div class="kpi-note">on expenses</div>
+  </article>
+
+  <article class="kpi-card">
+    <div class="kpi-top">
+      <span class="kpi-icon" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+          <line x1="3" x2="21" y1="22" y2="22" />
+          <line x1="6" x2="6" y1="18" y2="11" />
+          <line x1="10" x2="10" y1="18" y2="11" />
+          <line x1="14" x2="14" y1="18" y2="11" />
+          <line x1="18" x2="18" y1="18" y2="11" />
+          <polygon points="12 2 20 7 4 7" />
+        </svg>
+      </span>
+      <span class="delta">↗ +8.2%</span>
+    </div>
+    <div class="kpi-val">{{ money(netLiability()) }}</div>
+    <div class="kpi-label">Net VAT liability</div>
+    <div class="kpi-note">vs last quarter</div>
+  </article>
+
+  <article class="kpi-card">
+    <div class="kpi-top">
+      <span class="kpi-icon" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+          <rect width="18" height="18" x="3" y="4" rx="2" />
+          <path d="M16 2v4" />
+          <path d="M8 2v4" />
+          <path d="M3 10h18" />
+        </svg>
+      </span>
+    </div>
+    <div class="kpi-val">Q4 2026</div>
+    <div class="kpi-label">Next filing deadline</div>
+    <div class="kpi-note">Jan 28, 2027</div>
+  </article>
+</section>
+
+<div class="tax-grid">
+  <section class="panel" aria-label="Quarterly VAT position chart">
+    <div class="panel-head">
+      <h2>Quarterly VAT position</h2>
+      <span class="panel-sub">Output vs input</span>
+    </div>
+
+    <div class="chart-body">
+      <div class="y-axis" aria-hidden="true">
+        @for (tick of chartTicks; track tick) {
+          <span>AED {{ tick }}k</span>
+        }
+      </div>
+
+      <div class="plot-area">
+        <div class="grid-lines" aria-hidden="true">
+          @for (tick of chartTicks; track tick) {
+            <div class="grid-line"></div>
+          }
+        </div>
+
+        <div class="groups-row">
+          @for (q of quarters; track q.period) {
+            <div class="group-col">
+              <div class="bars-pair">
+                <div
+                  class="bar-wrap"
+                  [style.height.%]="barHeight(q.outputVat)"
+                  (mouseenter)="onBarEnter(q.period, 'collected', q.outputVat)"
+                  (mouseleave)="onBarLeave()"
+                >
+                  <div
+                    class="bar bar--in"
+                    [class.is-active]="hoveredBar()?.period === q.period && hoveredBar()?.series === 'collected'"
+                  ></div>
+                  @if (hoveredBar(); as hb) {
+                    @if (hb.period === q.period && hb.series === 'collected') {
+                      <div class="chart-tooltip" [class.flip-right]="q.period === 'Q1 2026'">
+                        <strong>{{ hb.period }}</strong>
+                        <span class="tt-row">
+                          <i class="tt-swatch" [style.background]="hb.color"></i>
+                          {{ hb.label }}: {{ hb.value.toLocaleString('en-US') }}
+                        </span>
+                      </div>
+                    }
+                  }
+                </div>
+
+                <div
+                  class="bar-wrap"
+                  [style.height.%]="barHeight(q.inputVat)"
+                  (mouseenter)="onBarEnter(q.period, 'recoverable', q.inputVat)"
+                  (mouseleave)="onBarLeave()"
+                >
+                  <div
+                    class="bar bar--out"
+                    [class.is-active]="hoveredBar()?.period === q.period && hoveredBar()?.series === 'recoverable'"
+                  ></div>
+                  @if (hoveredBar(); as hb) {
+                    @if (hb.period === q.period && hb.series === 'recoverable') {
+                      <div class="chart-tooltip" [class.flip-right]="q.period === 'Q1 2026'">
+                        <strong>{{ hb.period }}</strong>
+                        <span class="tt-row">
+                          <i class="tt-swatch" [style.background]="hb.color"></i>
+                          {{ hb.label }}: {{ hb.value.toLocaleString('en-US') }}
+                        </span>
+                      </div>
+                    }
+                  }
+                </div>
+              </div>
+              <span class="x-label">{{ q.period }}</span>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+
+    <div class="legend">
+      <span class="legend-item"><i class="swatch swatch--in"></i> VAT collected</span>
+      <span class="legend-item"><i class="swatch swatch--out"></i> VAT recoverable</span>
+    </div>
+  </section>
+
+  <section class="panel" aria-label="VAT by business line">
+    <div class="panel-head">
+      <h2>By business line</h2>
+    </div>
+
+    <div class="table-scroll">
+      <table class="mini-table biz-line-table">
+        <thead>
+          <tr>
+            <th>Category</th>
+            <th class="num-col">Output VAT</th>
+            <th class="num-col">Input VAT</th>
+            <th class="num-col">Net</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (b of byBusinessLine; track b.category) {
+            <tr>
+              <td class="name-cell">{{ b.category }}</td>
+              <td class="num-col">{{ money(b.outputVat) }}</td>
+              <td class="num-col">{{ money(b.inputVat) }}</td>
+              <td class="num-col" [class.neg]="b.net < 0">{{ money(b.net) }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<section class="panel summary-panel" aria-label="Quarterly summary">
+  <div class="panel-head">
+    <h2>Quarterly summary</h2>
+  </div>
+
+  <div class="table-scroll">
+    <table class="mini-table">
+      <thead>
+        <tr>
+          <th>Period</th>
+          <th class="num-col">Output VAT</th>
+          <th class="num-col">Input VAT</th>
+          <th class="num-col">Net Payable</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (q of quarters; track q.period) {
+          <tr>
+            <td class="name-cell">{{ q.period }}</td>
+            <td class="num-col">{{ money(q.outputVat) }}</td>
+            <td class="num-col">{{ money(q.inputVat) }}</td>
+            <td class="num-col"><strong>{{ money(q.netPayable) }}</strong></td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="ai">
+  <strong>✦ WEDFLOW AI &middot; SIMULATED</strong>
+  <p>
+    WedFlow AI: Q4 net VAT liability is AED 14,800 &mdash; 12% higher than Q3 due to the venue booking surge. Remember
+    to claim input VAT on the AED 21k equipment spend before filing.
+  </p>
+</section>

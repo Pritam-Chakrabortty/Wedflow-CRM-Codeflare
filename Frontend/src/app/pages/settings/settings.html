@@ -1,112 +1,236 @@
-<div class="settings-page">
+<header class="page-head">
+  <div>
+    <h1>Business &amp; Feature Management</h1>
+    <p class="sub">
+      Customize which businesses and features are active for <strong>{{ selectedOrg().name }}</strong>.
+      Disabling a business or feature hides it from navigation and blocks direct access while preserving all existing
+      data.
+    </p>
+  </div>
+  <button type="button" class="reset-btn" (click)="resetDefaults()">Reset to Defaults</button>
+</header>
 
-  <ng-container *ngIf="!activeView">
-    <div class="page-header">
-      <div>
-        <h1 class="page-title">Settings</h1>
-        <p class="page-subtitle">Open one workspace, finish it, then move to the next.</p>
-      </div>
+<section class="section">
+  <div class="section-head">
+    <h2>Business Categories</h2>
+    <span class="count-pill">{{ enabledCount() }} of {{ businesses().length }} enabled</span>
+  </div>
 
-      <div class="studio-badge" *ngIf="!isLoading()">
-        <img *ngIf="studioLogoUrl()" [src]="studioLogoUrl()" alt="" class="studio-logo" />
-        <div *ngIf="!studioLogoUrl()" class="studio-logo studio-logo-fallback">
-          {{ studioName().charAt(0) }}
-        </div>
-        <div>
-          <div class="studio-name">{{ studioName() }}</div>
-          <div class="studio-mode">{{ getNotificationModeText() }}</div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Loading Skeleton State -->
-    <div *ngIf="isLoading()" class="settings-grid">
-      <div class="settings-card" *ngFor="let s of [1, 2, 3, 4]" style="cursor: default;">
-        <div class="settings-card-top">
-          <div class="skeleton-box" style="width: 2.5rem; height: 2.5rem; border-radius: 0.5rem;"></div>
-          <span class="skeleton-line" style="width: 1rem; height: 1rem;"></span>
-        </div>
-        <div class="settings-card-body" style="width: 100%;">
-          <span class="skeleton-line" style="width: 60%; height: 1.1rem; margin-bottom: 6px;"></span>
-          <span class="skeleton-line skeleton-line--sm" style="width: 90%;"></span>
-        </div>
-      </div>
-    </div>
-
-    <div *ngIf="error()" class="error-state">
-      <p>{{ error() }}</p>
-      <button (click)="loadWorkspaceSettings()" class="retry-button">Retry</button>
-    </div>
-
-    <div class="settings-grid" *ngIf="!isLoading() && !error()">
-      <button
-        type="button"
-        class="settings-card"
-        *ngFor="let card of cards()"
-        [class.settings-card-disabled]="card.disabled"
-        [disabled]="card.disabled"
-        (click)="onCardClick(card)"
+  <div class="biz-grid">
+    @for (biz of businesses(); track biz.key) {
+      <article
+        class="biz-card"
+        [class.disabled]="!biz.enabled"
+        [class.managing]="managingBusinessKey() === biz.key"
       >
-        <div class="settings-card-top">
-          <div class="settings-icon">
-            <svg *ngIf="card.icon === 'branding'" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M10 12h4"></path><path d="M10 8h4"></path><path d="M14 21v-3a2 2 0 0 0-4 0v3"></path>
-              <path d="M6 10H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-7h-2"></path>
-              <path d="M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"></path>
-            </svg>
-            <svg *ngIf="card.icon === 'automation'" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M10.268 21a2 2 0 0 0 3.464 0"></path><path d="M22 8c0-2.3-.8-4.3-2-6"></path>
-              <path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"></path>
-              <path d="M4 2C2.8 3.7 2 5.7 2 8"></path>
-            </svg>
-            <svg *ngIf="card.icon === 'email'" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"></path><rect x="2" y="4" width="20" height="16" rx="2"></rect>
-            </svg>
-            <svg *ngIf="card.icon === 'whatsapp'" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"></path>
-            </svg>
+        <div class="biz-top">
+          <span class="biz-icon" [class]="'biz-icon biz-icon--' + biz.key" aria-hidden="true">
+            @switch (biz.key) {
+              @case ('luxury-planner') {
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                  <path d="M6 3h12l4 6-10 13L2 9Z" />
+                  <path d="M11 3 8 9l4 13 4-13-3-6" />
+                  <path d="M2 9h20" />
+                </svg>
+              }
+              @case ('videography') {
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                  <path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3Z" />
+                  <path d="m6.2 5.3 3.1 3.9" />
+                  <path d="m12.4 3.4 3.1 4" />
+                  <path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" />
+                </svg>
+              }
+              @case ('event-production') {
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                  <path d="M8 2h8l2 7H6l2-7Z" />
+                  <path d="M12 9v13" />
+                  <path d="M8 22h8" />
+                </svg>
+              }
+              @case ('wedding-studio') {
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                  <circle cx="12" cy="12" r="10" />
+                  <path d="m14.31 8 5.74 9.94" />
+                  <path d="M9.69 8h11.48" />
+                  <path d="m7.38 12 5.74-9.94" />
+                  <path d="M9.69 16 3.95 6.06" />
+                  <path d="M14.31 16H2.83" />
+                  <path d="m16.62 12-5.74 9.94" />
+                </svg>
+              }
+              @case ('rental-business') {
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                  <path d="m7.5 4.27 9 5.15" />
+                  <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" />
+                  <path d="m3.3 7 8.7 5 8.7-5" />
+                  <path d="M12 22V12" />
+                </svg>
+              }
+              @default {
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                  <line x1="3" x2="21" y1="22" y2="22" />
+                  <line x1="6" x2="6" y1="18" y2="11" />
+                  <line x1="10" x2="10" y1="18" y2="11" />
+                  <line x1="14" x2="14" y1="18" y2="11" />
+                  <line x1="18" x2="18" y1="18" y2="11" />
+                  <polygon points="12 2 20 7 4 7" />
+                </svg>
+              }
+            }
+          </span>
+
+          <button
+            type="button"
+            role="switch"
+            class="switch"
+            [class.on]="biz.enabled"
+            [attr.aria-checked]="biz.enabled"
+            [attr.aria-label]="'Toggle ' + biz.name"
+            (click)="onToggleBusiness(biz)"
+          >
+            <span class="thumb"></span>
+          </button>
+        </div>
+
+        <h3>{{ biz.name }}</h3>
+        <p class="biz-desc">{{ biz.description }}</p>
+
+        <div class="biz-foot">
+          <span class="state-pill" [class.enabled]="biz.enabled">
+            {{ biz.enabled ? 'Enabled' : 'Disabled' }}
+          </span>
+          <button
+            type="button"
+            class="manage-btn"
+            [class.active]="managingBusinessKey() === biz.key"
+            [disabled]="!biz.enabled"
+            (click)="openManageFeatures(biz.key)"
+          >
+            {{ managingBusinessKey() === biz.key ? 'Managing' : 'Manage Features' }}
+          </button>
+        </div>
+      </article>
+    }
+  </div>
+</section>
+
+@if (managingBusiness(); as biz) {
+  <section #featuresPanel class="panel biz-features-panel" aria-label="Manage business features">
+    <div class="biz-features-head">
+      <div class="biz-features-title">
+        <span class="biz-icon" [class]="'biz-icon biz-icon--' + biz.key" aria-hidden="true">
+          @switch (biz.key) {
+            @case ('luxury-planner') {
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M6 3h12l4 6-10 13L2 9Z" /><path d="M11 3 8 9l4 13 4-13-3-6" /><path d="M2 9h20" /></svg>
+            }
+            @case ('videography') {
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3Z" /><path d="m6.2 5.3 3.1 3.9" /><path d="m12.4 3.4 3.1 4" /><path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" /></svg>
+            }
+            @case ('event-production') {
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M8 2h8l2 7H6l2-7Z" /><path d="M12 9v13" /><path d="M8 22h8" /></svg>
+            }
+            @case ('wedding-studio') {
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="10" /><path d="m14.31 8 5.74 9.94" /><path d="M9.69 8h11.48" /><path d="m7.38 12 5.74-9.94" /><path d="M9.69 16 3.95 6.06" /><path d="M14.31 16H2.83" /><path d="m16.62 12-5.74 9.94" /></svg>
+            }
+            @case ('rental-business') {
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="m7.5 4.27 9 5.15" /><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" /><path d="m3.3 7 8.7 5 8.7-5" /><path d="M12 22V12" /></svg>
+            }
+            @default {
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><line x1="3" x2="21" y1="22" y2="22" /><line x1="6" x2="6" y1="18" y2="11" /><line x1="10" x2="10" y1="18" y2="11" /><line x1="14" x2="14" y1="18" y2="11" /><line x1="18" x2="18" y1="18" y2="11" /><polygon points="12 2 20 7 4 7" /></svg>
+            }
+          }
+        </span>
+        <div>
+          <h2>{{ biz.name }} &mdash; Features</h2>
+          <p class="panel-sub">Changes apply only to {{ biz.name }}. Dashboard is always enabled.</p>
+        </div>
+      </div>
+      <button type="button" class="reset-btn" (click)="managingBusinessKey.set(null)">Close</button>
+    </div>
+
+    <div class="biz-features-grid">
+      @for (f of biz.features; track f.key) {
+        <div class="biz-feat-card">
+          <div class="feat-title">
+            <div class="feat-name-line">
+              <span>{{ f.name }}</span>
+              @if (f.locked) {
+                <span class="always-pill">Always Enabled</span>
+              }
+            </div>
+            @if (f.badge) {
+              <span class="gear-badge">{{ f.badge }}</span>
+            }
           </div>
-          <svg class="settings-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="m9 18 6-6-6-6"></path>
-          </svg>
+          <button
+            type="button"
+            role="switch"
+            class="switch"
+            [class.on]="f.enabled"
+            [disabled]="!!f.locked"
+            [attr.aria-checked]="f.enabled"
+            [attr.aria-label]="'Toggle ' + f.name"
+            (click)="toggleBusinessFeature(biz.key, f.key, f.locked)"
+          >
+            <span class="thumb"></span>
+          </button>
         </div>
+      }
+    </div>
+  </section>
+}
 
-        <div class="settings-card-bottom">
-          <h2 class="settings-card-title">{{ card.title }}</h2>
-          <p class="settings-card-desc">{{ card.description }}</p>
-          <span class="badge badge--outline settings-badge">{{ card.badgeLabel }}</span>
+<section class="panel">
+  <div class="panel-head">
+    <h2>Common Platform Features</h2>
+    <p class="panel-sub">Shared modules available across all enabled businesses.</p>
+  </div>
+
+  <div class="common-grid">
+    @for (feat of platformFeatures(); track feat.key) {
+      <article class="common-card" [class.disabled]="!feat.enabled">
+        <div class="common-info">
+          <h3>{{ feat.name }}</h3>
+          <p>{{ feat.description }}</p>
         </div>
-      </button>
+        <button
+          type="button"
+          role="switch"
+          class="switch"
+          [class.on]="feat.enabled"
+          [attr.aria-checked]="feat.enabled"
+          [attr.aria-label]="'Toggle ' + feat.name"
+          (click)="togglePlatformFeature(feat.key, feat.name)"
+        >
+          <span class="thumb"></span>
+        </button>
+      </article>
+    }
+  </div>
+</section>
+
+@if (pendingDisableBiz(); as target) {
+  <div class="overlay" (click)="pendingDisableBiz.set(null)">
+    <div class="box confirm-box" role="alertdialog" aria-modal="true" aria-label="Confirm disable active business" (click)="$event.stopPropagation()">
+      <h2>Disable {{ target.name }}?</h2>
+      <p class="confirm-desc">
+        @if (nextActiveFallback(); as nextBiz) {
+          <strong>{{ target.name }}</strong> is currently your active business. Disabling it will hide its workspace
+          (preserving all data) and switch your active context to <strong>{{ nextBiz.name }}</strong>.
+        } @else {
+          <strong>{{ target.name }}</strong> is your last enabled business. Disabling it will return you to the Main
+          Company Dashboard empty state until you enable a business again.
+        }
+      </p>
+      <div class="box-actions">
+        <button type="button" class="reset-btn" (click)="pendingDisableBiz.set(null)">Cancel</button>
+        <button type="button" class="danger-solid" (click)="confirmDisableActiveBusiness()">Disable &amp; switch</button>
+      </div>
     </div>
+  </div>
+}
 
-    <div class="settings-footer" *ngIf="!isLoading() && !error()">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="settings-footer-icon">
-        <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path>
-        <path d="m9 12 2 2 4-4"></path>
-      </svg>
-      Login OTP is always delivered by email, regardless of notification mode.
-    </div>
-  </ng-container>
-
-  <app-studio-branding
-    *ngIf="activeView === 'branding'"
-    [logoUrl]="studioLogoUrl()"
-    (back)="onBackToGrid()"
-    (save)="onBrandingSaved($event)"
-  ></app-studio-branding>
-
-  <app-automation-rules
-  *ngIf="activeView === 'automation'"
-  [crewAssignmentDays]="crewAssignmentDays()"
-  (back)="onBackToGrid()"
-  (save)="onAutomationSaved($event)"
-></app-automation-rules>
-
-<app-email-studio
-  *ngIf="activeView === 'email'"
-  (back)="onBackToGrid()"
-  (save)="onEmailStudioSaved()"
-></app-email-studio>
-  <!-- automation, email — porer step-e alada component hishebe banabo -->
-
-</div>
+@if (savedBanner(); as msg) {
+  <div class="saved-toast" role="status" aria-live="polite">{{ msg }}</div>
+}

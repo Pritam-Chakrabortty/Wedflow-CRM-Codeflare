@@ -1,0 +1,126 @@
+<header>
+  <div>
+    <h1>Performance Analytics</h1>
+    <p class="sub">Team output, workload balance and delivery metrics &mdash; Q4 2026</p>
+  </div>
+</header>
+
+<div class="charts-grid">
+  <section class="chart-card" aria-label="Task completion chart">
+    <div class="chart-head">
+      <h2>Task completion</h2>
+      <span class="chart-sub">done vs total</span>
+    </div>
+
+    <div class="chart-body">
+      <div class="y-axis" aria-hidden="true">
+        @for (t of taskTicks; track t) {
+          <span>{{ t }}</span>
+        }
+      </div>
+
+      <div class="plot-area">
+        <div class="grid-lines" aria-hidden="true">
+          @for (t of taskTicks; track t) {
+            <div class="grid-line"></div>
+          }
+        </div>
+
+        <div class="bars-row">
+          @for (s of staff; track s.name) {
+            <div class="bar-col">
+              <div class="bar-stack" [title]="s.name + ': ' + s.done + '/' + s.total + ' done'">
+                <div
+                  class="bar-rem"
+                  [style.height.%]="((s.total - s.done) / 25) * 100"
+                ></div>
+                <div
+                  class="bar-done"
+                  [style.height.%]="(s.done / 25) * 100"
+                ></div>
+              </div>
+              <span class="x-label">{{ s.shortName }}</span>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+
+    <div class="legend">
+      <span class="legend-item"><i class="swatch swatch--done"></i> Done</span>
+      <span class="legend-item"><i class="swatch swatch--rem"></i> Remaining</span>
+    </div>
+  </section>
+
+  <section class="chart-card" aria-label="Hours logged chart">
+    <div class="chart-head">
+      <h2>Hours logged</h2>
+      <span class="chart-sub">this month</span>
+    </div>
+
+    <div class="chart-body chart-body--hours">
+      <div class="y-axis" aria-hidden="true">
+        @for (t of hourTicks; track t) {
+          <span>{{ t }}h</span>
+        }
+      </div>
+
+      <div class="plot-area">
+        <div class="grid-lines" aria-hidden="true">
+          @for (t of hourTicks; track t) {
+            <div class="grid-line"></div>
+          }
+        </div>
+
+        <div class="bars-row">
+          @for (s of staff; track s.name) {
+            <div class="bar-col">
+              <div class="bar-stack" [title]="s.name + ': ' + s.hours + 'h logged'">
+                <div
+                  class="bar-hours"
+                  [style.height.%]="(s.hours / 180) * 100"
+                ></div>
+              </div>
+              <span class="x-label">{{ s.shortName }}</span>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Staff</th>
+        <th>Role</th>
+        <th class="num-col">Tasks</th>
+        <th class="num-col">Completion</th>
+        <th class="num-col">Hours</th>
+        <th class="num-col">Rating</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (s of staff; track s.name) {
+        <tr>
+          <td class="name-cell">{{ s.name }}</td>
+          <td class="role-cell">{{ s.role }}</td>
+          <td class="num-col">{{ s.done }}/{{ s.total }}</td>
+          <td class="num-col">{{ completionPct(s) }}%</td>
+          <td class="num-col">{{ s.hours }}h</td>
+          <td class="num-col rating-cell">{{ s.rating.toFixed(1) }} ★</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
+
+<section class="ai">
+  <strong>✦ WEDFLOW AI &middot; SIMULATED</strong>
+  <p>
+    WedFlow AI: Omar Farouk has the highest output (94% completion) but also the most logged hours &mdash; watch for
+    burnout. Sofia Marino's rating dipped after album delays; a coaching session may help.
+  </p>
+</section>

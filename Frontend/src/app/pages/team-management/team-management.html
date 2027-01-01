@@ -1,0 +1,317 @@
+<header>
+  <div>
+    <h1>Team</h1>
+    <p class="sub">Staff directory, departments and access control</p>
+  </div>
+  <div class="head-actions">
+    <button type="button" class="outline-btn" (click)="showRoles.set(true)">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10" />
+        <path d="m9 12 2 2 4-4" />
+      </svg>
+      <span>Roles &amp; permissions</span>
+    </button>
+    <button type="button" class="solid" (click)="openNew()">+ Add member</button>
+  </div>
+</header>
+
+<div class="stats-bar">
+  <span><strong>{{ members().length }}</strong> total members</span>
+  <span><strong>{{ activeCount() }}</strong> active</span>
+  <span><strong>{{ departmentCount() }}</strong> departments</span>
+  <span><strong>{{ onLeaveCount() }}</strong> on leave</span>
+</div>
+
+<div class="quick-links">
+  <a routerLink="/attendance" class="quick-link">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+      <circle cx="12" cy="12" r="10" />
+      <polyline points="12 6 12 12 16 14" />
+    </svg>
+    Attendance
+  </a>
+  <a routerLink="/leave-management" class="quick-link">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+      <path d="M13 8c0-2.76-2.46-5-5.5-5S2 5.24 2 8h2l1-1 1 1h4" />
+      <path d="M13 7.14A5.82 5.82 0 0 1 16.5 6c3.04 0 5.5 2.24 5.5 5h-3l-1-1-1 1h-3" />
+    </svg>
+    Leave
+  </a>
+  <a routerLink="/task-management" class="quick-link">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+      <path d="m3 17 2 2 4-4" />
+      <path d="m3 7 2 2 4-4" />
+      <path d="M13 6h8" />
+      <path d="M13 12h8" />
+      <path d="M13 18h8" />
+    </svg>
+    Tasks
+  </a>
+  <a routerLink="/performance" class="quick-link">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+      <polyline points="22 7 13.5 15.5 8.5 10.5 2 17" />
+      <polyline points="16 7 22 7 22 13" />
+    </svg>
+    Performance
+  </a>
+</div>
+
+<div class="dept-tabs" role="tablist" aria-label="Filter team by department">
+  @for (d of departments; track d) {
+    <button
+      type="button"
+      role="tab"
+      [attr.aria-selected]="departmentFilter() === d"
+      [class.on]="departmentFilter() === d"
+      (click)="departmentFilter.set(d)"
+    >
+      {{ d }}
+    </button>
+  }
+</div>
+
+<div class="search-wrap">
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+    <circle cx="11" cy="11" r="8" />
+    <path d="m21 21-4.3-4.3" />
+  </svg>
+  <input
+    class="search"
+    type="search"
+    placeholder="Search staff..."
+    aria-label="Search staff"
+    [value]="search()"
+    (input)="search.set($any($event.target).value)"
+  />
+</div>
+
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        @for (c of columns; track c.key) {
+          <th>
+            <button type="button" class="sort" (click)="sortBy(c.key)">
+              {{ c.title }} <span class="sort-arrow">{{ sortIcon(c.key) }}</span>
+            </button>
+          </th>
+        }
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (m of rows(); track m.id) {
+        <tr>
+          <td class="name-cell">{{ m.name }}</td>
+          <td>
+            <span class="role-badge">{{ m.role }}</span>
+          </td>
+          <td>{{ m.department }}</td>
+          <td class="email-cell">{{ m.email }}</td>
+          <td class="phone-cell">{{ m.phone }}</td>
+          <td>
+            <span class="status-text" [class.on-leave]="m.status === 'on-leave'">{{ m.status }}</span>
+          </td>
+          <td class="joined-cell">{{ m.joined | date: 'mediumDate' }}</td>
+          <td class="actions-cell">
+            <div class="row-actions">
+              <button type="button" class="icon-btn" [attr.aria-label]="'Edit ' + m.name" (click)="openEdit(m)">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+                  <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
+                  <path d="m15 5 4 4" />
+                </svg>
+              </button>
+              <button type="button" class="icon-btn icon-del" [attr.aria-label]="'Delete ' + m.name" (click)="askDelete(m)">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+                  <path d="M3 6h18" />
+                  <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+                  <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+                </svg>
+              </button>
+            </div>
+          </td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="8" class="empty-row">No team members found.</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
+
+<section class="ai">
+  <strong>✦ WEDFLOW AI &middot; SIMULATED</strong>
+  <p>
+    WedFlow AI: Creative team carries the heaviest Q4 workload (6 active shoots). Consider cross-training Karim on
+    basic grip duties before the NYE rush.
+  </p>
+</section>
+
+@if (showForm()) {
+  <div class="overlay" (click)="showForm.set(false)">
+    <div
+      class="box member-box"
+      role="dialog"
+      aria-modal="true"
+      [attr.aria-label]="editingMember() ? 'Edit team member' : 'Add team member'"
+      (click)="$event.stopPropagation()"
+    >
+      <div class="box-head">
+        <h2>{{ editingMember() ? 'Edit team member' : 'Add team member' }}</h2>
+        <button type="button" class="close-x" aria-label="Close" (click)="showForm.set(false)">&times;</button>
+      </div>
+
+      <div class="two-col">
+        <label>
+          <span>Full name <em class="req">*</em></span>
+          <input
+            type="text"
+            placeholder="e.g. Ava Rose"
+            aria-label="Full name"
+            [value]="formName()"
+            (input)="formName.set($any($event.target).value)"
+          />
+        </label>
+
+        <label>
+          <span>Email <em class="req">*</em></span>
+          <input
+            type="email"
+            placeholder="e.g. ava@wedflow.ae"
+            aria-label="Email"
+            [value]="formEmail()"
+            (input)="formEmail.set($any($event.target).value)"
+          />
+        </label>
+
+        <label>
+          <span>Role <em class="req">*</em></span>
+          <select aria-label="Role" [value]="formRole()" (change)="formRole.set($any($event.target).value)">
+            @for (r of roleOptions; track r) {
+              <option [value]="r">{{ r }}</option>
+            }
+          </select>
+        </label>
+
+        <label>
+          <span>Department <em class="req">*</em></span>
+          <select
+            aria-label="Department"
+            [value]="formDepartment()"
+            (change)="formDepartment.set($any($event.target).value)"
+          >
+            @for (d of formDepartments; track d) {
+              <option [value]="d">{{ d }}</option>
+            }
+          </select>
+        </label>
+
+        <label>
+          <span>Phone</span>
+          <input
+            type="tel"
+            placeholder="e.g. +971 50 111 2233"
+            aria-label="Phone"
+            [value]="formPhone()"
+            (input)="formPhone.set($any($event.target).value)"
+          />
+        </label>
+
+        <label>
+          <span>Status</span>
+          <select aria-label="Status" [value]="formStatus()" (change)="formStatus.set($any($event.target).value)">
+            <option value="active">Active</option>
+            <option value="on-leave">On Leave</option>
+          </select>
+        </label>
+
+        <label>
+          <span>Join date</span>
+          <input
+            type="date"
+            aria-label="Join date"
+            [value]="formJoined()"
+            (input)="formJoined.set($any($event.target).value)"
+          />
+        </label>
+      </div>
+
+      @if (error()) {
+        <p class="error">{{ error() }}</p>
+      }
+
+      <div class="box-actions">
+        <button type="button" (click)="showForm.set(false)">Cancel</button>
+        <button type="button" class="solid" (click)="saveMember()">
+          {{ editingMember() ? 'Save changes' : 'Add member' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+@if (showRoles()) {
+  <div class="overlay" (click)="showRoles.set(false)">
+    <div
+      class="box roles-box"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Roles and permissions"
+      (click)="$event.stopPropagation()"
+    >
+      <div class="box-head">
+        <h2>Roles &amp; permissions</h2>
+        <button type="button" class="close-x" aria-label="Close" (click)="showRoles.set(false)">&times;</button>
+      </div>
+
+      <div class="roles-scroll">
+        <div class="roles-grid">
+          @for (rp of rolePermissions; track rp.role) {
+            <div class="role-group">
+              <h3>{{ rp.role }}</h3>
+              <ul>
+                @for (perm of rp.permissions; track perm) {
+                  <li>{{ perm }}</li>
+                }
+              </ul>
+            </div>
+          }
+        </div>
+      </div>
+
+      <div class="roles-footer">
+        <button type="button" (click)="showRoles.set(false)">Close</button>
+      </div>
+    </div>
+  </div>
+}
+
+@if (pendingDelete(); as target) {
+  <div class="overlay" (click)="pendingDelete.set(null)">
+    <div class="box confirm-box" role="alertdialog" aria-modal="true" aria-label="Confirm delete member" (click)="$event.stopPropagation()">
+      <div class="confirm-icon" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 6h18" />
+          <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+          <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+        </svg>
+      </div>
+      <h2>Remove {{ target.name }}?</h2>
+      <p class="confirm-desc">
+        This will remove <strong>{{ target.name }}</strong> ({{ target.role }}) from your team directory.
+      </p>
+      <div class="box-actions">
+        <button type="button" (click)="pendingDelete.set(null)">Cancel</button>
+        <button type="button" class="danger-solid" (click)="confirmDelete()">Remove member</button>
+      </div>
+    </div>
+  </div>
+}
+
+@if (lastDeleted(); as item) {
+  <div class="undo-toast" role="status" aria-live="polite">
+    <span>Removed <strong>{{ item.member.name }}</strong></span>
+    <button type="button" class="undo-btn" (click)="undoDelete()">Undo</button>
+  </div>
+}

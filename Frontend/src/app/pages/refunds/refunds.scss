@@ -1,0 +1,19 @@
+@use '../vendor-payments/vendor-payments.scss';
+
+.status-select {
+  &--processed {
+    background: var(--sage-soft);
+    color: var(--sage-strong);
+  }
+
+  &--approved,
+  &--pending {
+    background: #f4ecdc;
+    color: #8a6d3b;
+  }
+
+  &--rejected {
+    background: #f7e9e7;
+    color: #b4554a;
+  }
+}

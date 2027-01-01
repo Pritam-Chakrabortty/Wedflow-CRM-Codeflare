@@ -1,0 +1,104 @@
+<header>
+  <div>
+    <h1>Profitability</h1>
+    <p class="sub">Margin analysis across projects and business lines</p>
+  </div>
+</header>
+
+<section class="panel chart-panel" aria-label="Margin by business line">
+  <div class="panel-head">
+    <h2>Margin by business line</h2>
+    <span class="panel-sub">Gross margin % &middot; YTD</span>
+  </div>
+
+  <div class="hbar-chart">
+    <div class="hbar-rows">
+      <div class="vgrid" aria-hidden="true">
+        @for (tick of xTicks; track tick) {
+          <span class="vline"></span>
+        }
+      </div>
+
+      @for (m of margins; track m.label) {
+        <div class="hbar-row">
+          <span class="hbar-label">{{ m.label }}</span>
+          <div class="hbar-track">
+            <div
+              class="hbar-fill"
+              [class.is-active]="hoveredMargin()?.label === m.label"
+              [style.width.%]="m.pct"
+              [style.background]="m.color"
+              (mouseenter)="hoveredMargin.set(m)"
+              (mouseleave)="hoveredMargin.set(null)"
+            >
+              @if (hoveredMargin()?.label === m.label) {
+                <div class="hbar-tooltip" [class.flip-right]="m.pct < 35">
+                  <strong>{{ m.label }}</strong>
+                  <span class="tt-row">
+                    <i class="tt-swatch" [style.background]="m.color"></i>
+                    Gross margin %: {{ m.pct }}
+                  </span>
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+
+    <div class="hbar-xaxis" aria-hidden="true">
+      <span class="hbar-spacer"></span>
+      <div class="xticks">
+        @for (tick of xTicks; track tick) {
+          <span>{{ tick }}%</span>
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="panel table-panel" aria-label="Project P&L">
+  <div class="panel-head">
+    <h2>Project P&amp;L</h2>
+    <span class="panel-sub">Top engagements</span>
+  </div>
+
+  <div class="table-scroll">
+    <table class="mini-table">
+      <thead>
+        <tr>
+          <th>Project</th>
+          <th>Category</th>
+          <th class="num-col">Revenue</th>
+          <th class="num-col">Cost</th>
+          <th class="num-col">Margin</th>
+          <th class="num-col">Margin %</th>
+          <th class="status-col">Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (p of projects; track p.project) {
+          <tr>
+            <td class="proj-cell">{{ p.project }}</td>
+            <td>{{ p.category }}</td>
+            <td class="num-col">{{ money(p.revenue) }}</td>
+            <td class="num-col">{{ money(p.cost) }}</td>
+            <td class="num-col">{{ money(p.margin) }}</td>
+            <td class="num-col pct-cell">{{ p.marginPct }}%</td>
+            <td class="status-col">
+              <span class="status-tag" [class.delivered]="p.status === 'Delivered'">{{ p.status }}</span>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="ai">
+  <strong>✦ WEDFLOW AI &middot; SIMULATED</strong>
+  <p>
+    WedFlow AI: Wedding Studio shoots deliver the highest margin (58% avg) while venue packages carry thin 22% margins
+    &mdash; consider repricing minimum venue spend or bundling coordination fees.
+  </p>
+</section>

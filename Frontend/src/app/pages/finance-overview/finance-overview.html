@@ -1,0 +1,309 @@
+<header>
+  <div>
+    <h1>Finance Overview</h1>
+    <p class="sub">Cash position, receivables and payables &mdash; all business lines</p>
+  </div>
+  <div class="head-actions">
+    <button type="button" class="outline-btn" (click)="exportReport()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+        <polyline points="7 10 12 15 17 10" />
+        <line x1="12" x2="12" y1="15" y2="3" />
+      </svg>
+      <span>Export report</span>
+    </button>
+    <button type="button" class="solid" (click)="openNewInvoice()">+ New invoice</button>
+  </div>
+</header>
+
+<section class="kpi-grid" aria-label="Financial KPIs">
+  <article class="kpi-card">
+    <div class="kpi-top">
+      <span class="kpi-icon" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+          <rect width="20" height="14" x="2" y="5" rx="2" />
+          <circle cx="12" cy="12" r="2" />
+        </svg>
+      </span>
+      <span class="delta delta--up">↗ +12.4%</span>
+    </div>
+    <div class="kpi-val">AED 139,500</div>
+    <div class="kpi-label">Revenue (MTD)</div>
+    <div class="kpi-note">vs last month</div>
+  </article>
+
+  <article class="kpi-card">
+    <div class="kpi-top">
+      <span class="kpi-icon" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+          <path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2Z" />
+          <path d="M12 7v10" />
+        </svg>
+      </span>
+      <span class="delta delta--down">↘ -3.1%</span>
+    </div>
+    <div class="kpi-val">AED 30,800</div>
+    <div class="kpi-label">Expenses (MTD)</div>
+    <div class="kpi-note">vs last month</div>
+  </article>
+
+  <article class="kpi-card">
+    <div class="kpi-top">
+      <span class="kpi-icon" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+          <polyline points="22 7 13.5 15.5 8.5 10.5 2 17" />
+        </svg>
+      </span>
+      <span class="delta delta--up">↗ +18.7%</span>
+    </div>
+    <div class="kpi-val">AED 108,700</div>
+    <div class="kpi-label">Net profit</div>
+    <div class="kpi-note">margin</div>
+  </article>
+
+  <article class="kpi-card">
+    <div class="kpi-top">
+      <span class="kpi-icon" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+          <circle cx="12" cy="12" r="10" />
+          <polyline points="12 6 12 12 16 14" />
+        </svg>
+      </span>
+    </div>
+    <div class="kpi-val">AED 15,500</div>
+    <div class="kpi-label">Pending payments</div>
+    <div class="kpi-note">2 transactions</div>
+  </article>
+
+  <article class="kpi-card">
+    <div class="kpi-top">
+      <span class="kpi-icon" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+          <circle cx="12" cy="12" r="10" />
+          <line x1="12" x2="12" y1="8" y2="12" />
+          <line x1="12" x2="12.01" y1="16" y2="16" />
+        </svg>
+      </span>
+    </div>
+    <div class="kpi-val">1</div>
+    <div class="kpi-label">Overdue invoices</div>
+    <div class="kpi-note">AED 22,000</div>
+  </article>
+
+  <article class="kpi-card">
+    <div class="kpi-top">
+      <span class="kpi-icon" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+          <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+          <path d="M3 3v5h5" />
+        </svg>
+      </span>
+    </div>
+    <div class="kpi-val">AED 24,800</div>
+    <div class="kpi-label">Refunds pending</div>
+    <div class="kpi-note">3 requests</div>
+  </article>
+</section>
+
+<div class="charts-grid">
+  <section class="panel" aria-label="Cash flow chart">
+    <div class="panel-head">
+      <h2>Cash flow</h2>
+      <span class="panel-sub">In vs out &middot; last 12 weeks</span>
+    </div>
+
+    <div class="cf-layout">
+      <div class="cf-yaxis" aria-hidden="true">
+        @for (tick of cashFlowTicks; track tick) {
+          <span>AED {{ tick }}k</span>
+        }
+      </div>
+
+      <div class="cf-plot">
+        <svg class="cf-svg" viewBox="0 0 600 220" preserveAspectRatio="none" role="img" aria-label="12-week cash flow">
+          @for (tick of cashFlowTicks; track tick; let i = $index) {
+            <line
+              class="cf-grid"
+              x1="12"
+              [attr.y1]="14 + (i / (cashFlowTicks.length - 1)) * 192"
+              x2="588"
+              [attr.y2]="14 + (i / (cashFlowTicks.length - 1)) * 192"
+            />
+          }
+
+          <path class="cf-line cf-line--in" [attr.d]="inflowPath()" />
+          <path class="cf-line cf-line--out" [attr.d]="outflowPath()" />
+
+          @for (pt of inflowPoints(); track pt.week) {
+            <circle class="cf-dot cf-dot--in" [attr.cx]="pt.x" [attr.cy]="pt.y" r="3.6">
+              <title>{{ pt.week }} Money in: AED {{ pt.value }}k</title>
+            </circle>
+          }
+
+          @for (pt of outflowPoints(); track pt.week) {
+            <circle class="cf-dot cf-dot--out" [attr.cx]="pt.x" [attr.cy]="pt.y" r="3.6">
+              <title>{{ pt.week }} Money out: AED {{ pt.value }}k</title>
+            </circle>
+          }
+        </svg>
+
+        <div class="cf-xaxis">
+          @for (p of cashFlow; track p.week) {
+            <span>{{ p.week }}</span>
+          }
+        </div>
+      </div>
+    </div>
+
+    <div class="legend">
+      <span class="legend-item"><i class="swatch swatch--in"></i> Money in</span>
+      <span class="legend-item"><i class="swatch swatch--out"></i> Money out</span>
+    </div>
+  </section>
+
+  <section class="panel" aria-label="Expense mix">
+    <div class="panel-head">
+      <h2>Expense mix</h2>
+      <span class="panel-sub">AED 30,800 MTD</span>
+    </div>
+
+    <div class="mix-list">
+      @for (item of expenseMix; track item.label) {
+        <div class="mix-row">
+          <div class="mix-meta">
+            <span class="mix-label">{{ item.label }}</span>
+            <span class="mix-val">{{ money(item.amount) }} &middot; {{ item.pct }}%</span>
+          </div>
+          <div class="mix-track">
+            <div class="mix-fill" [style.width.%]="item.pct" [style.background]="item.color"></div>
+          </div>
+        </div>
+      }
+    </div>
+  </section>
+</div>
+
+<div class="tables-grid">
+  <section class="panel" aria-label="Recent payments">
+    <div class="panel-head">
+      <h2>Recent payments</h2>
+      <span class="panel-link">View all</span>
+    </div>
+
+    <table class="mini-table">
+      <thead>
+        <tr>
+          <th>Ref</th>
+          <th>Client</th>
+          <th>Date</th>
+          <th class="num-col">Amount</th>
+          <th class="status-col">Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (p of recentPayments(); track p.ref) {
+          <tr>
+            <td class="ref-cell">{{ p.ref }}</td>
+            <td>{{ p.client }}</td>
+            <td class="date-cell">{{ p.date }}</td>
+            <td class="num-col">{{ money(p.amount) }}</td>
+            <td class="status-col">
+              <span class="pay-status" [class]="'pay-status pay-status--' + p.status">{{ p.status }}</span>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </section>
+
+  <section class="panel" aria-label="Receivables watchlist">
+    <div class="panel-head">
+      <h2>Receivables watchlist</h2>
+      <span class="panel-link">Invoices</span>
+    </div>
+
+    <table class="mini-table">
+      <thead>
+        <tr>
+          <th>Invoice</th>
+          <th>Client</th>
+          <th>Due</th>
+          <th class="num-col">Amount</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (r of receivables(); track r.invoice) {
+          <tr>
+            <td class="ref-cell">{{ r.invoice }}</td>
+            <td>{{ r.client }}</td>
+            <td class="date-cell">{{ r.due }}</td>
+            <td class="num-col">{{ money(r.amount) }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </section>
+</div>
+
+<section class="ai">
+  <strong>✦ WEDFLOW AI &middot; SIMULATED</strong>
+  <p>
+    WedFlow AI: Net profit is tracking 18.7% above last month, driven by the Artisan Hotel venue booking. 1 invoice is
+    overdue &mdash; collect {{ money(receivablesTotal()) }} this week to protect cash flow.
+  </p>
+</section>
+
+@if (showInvoiceForm()) {
+  <div class="overlay" (click)="showInvoiceForm.set(false)">
+    <div class="box" role="dialog" aria-modal="true" aria-label="New invoice" (click)="$event.stopPropagation()">
+      <div class="box-head">
+        <h2>New invoice</h2>
+        <button type="button" class="close-x" aria-label="Close" (click)="showInvoiceForm.set(false)">&times;</button>
+      </div>
+
+      <label>
+        <span>Client <em class="req">*</em></span>
+        <input
+          type="text"
+          placeholder="e.g. Nora Al-Farsi"
+          aria-label="Client"
+          [value]="formClient()"
+          (input)="formClient.set($any($event.target).value)"
+        />
+      </label>
+
+      <div class="two-col">
+        <label>
+          <span>Amount (AED) <em class="req">*</em></span>
+          <input
+            type="number"
+            min="1"
+            placeholder="15000"
+            aria-label="Amount"
+            [value]="formAmount()"
+            (input)="formAmount.set($any($event.target).value)"
+          />
+        </label>
+
+        <label>
+          <span>Due date <em class="req">*</em></span>
+          <input
+            type="date"
+            aria-label="Due date"
+            [value]="formDue()"
+            (input)="formDue.set($any($event.target).value)"
+          />
+        </label>
+      </div>
+
+      @if (error()) {
+        <p class="error">{{ error() }}</p>
+      }
+
+      <div class="box-actions">
+        <button type="button" (click)="showInvoiceForm.set(false)">Cancel</button>
+        <button type="button" class="solid" (click)="saveInvoice()">Create invoice</button>
+      </div>
+    </div>
+  </div>
+}

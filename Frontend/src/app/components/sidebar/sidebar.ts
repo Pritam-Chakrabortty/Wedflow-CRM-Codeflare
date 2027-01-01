@@ -2,6 +2,11 @@ import { Component, inject, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink, RouterLinkActive, Router } from '@angular/router';
 import { Auth } from '../../services/auth';
+import {
+  BusinessFeatureKey,
+  CommonFeatureKey,
+  WorkspaceConfigService,
+} from '../../services/workspace-config.service';
 
 @Component({
   selector: 'app-sidebar',
@@ -13,9 +18,22 @@ import { Auth } from '../../services/auth';
 export class Sidebar {
   private auth = inject(Auth);
   private router = inject(Router);
+  readonly cfg = inject(WorkspaceConfigService);
 
   isMobileOpen = false;
   isCollapsed = false;
+
+  readonly hasAnyBusiness = this.cfg.hasAnyBusinessEnabled;
+  readonly activeBusinessLabel = this.cfg.activeBusinessLabel;
+  readonly activeBusinessFeatures = computed(() => this.cfg.activeBusinessFeatures());
+
+  showCommon(key: CommonFeatureKey): boolean {
+    return this.cfg.hasAnyBusinessEnabled() && this.cfg.isCommonEnabled(key);
+  }
+
+  showBizFeature(key: BusinessFeatureKey): boolean {
+    return this.cfg.hasAnyBusinessEnabled() && this.cfg.isBusinessFeatureEnabled(key);
+  }
 
   toggleCollapse() {
     this.isCollapsed = !this.isCollapsed;

@@ -9,9 +9,19 @@
             <a class="wf-breadcrumb__link" routerLink="/">Home</a>
             <span class="wf-breadcrumb__sep" aria-hidden="true">/</span>
           </li>
-          <li class="wf-breadcrumb__item" aria-current="page">
-            <span class="wf-breadcrumb__current">Blog</span>
-          </li>
+          @if (activeBreadcrumbLabel(); as label) {
+            <li class="wf-breadcrumb__item">
+              <a class="wf-breadcrumb__link" routerLink="/blog">Blog</a>
+              <span class="wf-breadcrumb__sep" aria-hidden="true">/</span>
+            </li>
+            <li class="wf-breadcrumb__item" aria-current="page">
+              <span class="wf-breadcrumb__current">{{ label }}</span>
+            </li>
+          } @else {
+            <li class="wf-breadcrumb__item" aria-current="page">
+              <span class="wf-breadcrumb__current">Blog</span>
+            </li>
+          }
         </ol>
       </nav>
 

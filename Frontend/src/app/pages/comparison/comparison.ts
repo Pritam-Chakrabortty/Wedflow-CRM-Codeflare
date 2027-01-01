@@ -1,10 +1,27 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
-import { RouterModule } from '@angular/router';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Navbar } from '../../components/navbar/navbar';
 import { Footer } from '../../components/footer/footer';
 import { SeoService } from '../../services/seo.service';
 
 export type CompetitorKey = 'studio-ninja' | 'rundown-pro' | 'excel-whatsapp';
+
+const SLUG_TO_KEY: Record<string, CompetitorKey> = {
+  vsstudioninja: 'studio-ninja',
+  'studio-ninja': 'studio-ninja',
+  vsrundown: 'rundown-pro',
+  'rundown-pro': 'rundown-pro',
+  vsexcel: 'excel-whatsapp',
+  vsexcelwhatsapp: 'excel-whatsapp',
+  'excel-whatsapp': 'excel-whatsapp',
+};
+
+const KEY_TO_SLUG: Record<CompetitorKey, string> = {
+  'studio-ninja': 'vsStudioNinja',
+  'rundown-pro': 'vsRundown',
+  'excel-whatsapp': 'vsExcel',
+};
 
 interface ComparisonRow {
   readonly feature: string;
@@ -29,17 +46,45 @@ interface CompetitorComparison {
 })
 export class Comparison implements OnInit {
   private readonly seo = inject(SeoService);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
   activeCompetitor = signal<CompetitorKey>('studio-ninja');
 
+  constructor() {
+    this.route.data.pipe(takeUntilDestroyed()).subscribe((data) => {
+      const key = data['competitor'] as CompetitorKey | undefined;
+      if (key && key in KEY_TO_SLUG) {
+        this.activeCompetitor.set(key);
+        this.updateSeoForCurrent();
+      }
+    });
+
+    this.route.paramMap.pipe(takeUntilDestroyed()).subscribe((params) => {
+      const rawSlug = (params.get('slug') || '').toLowerCase();
+      const mapped = SLUG_TO_KEY[rawSlug];
+      if (mapped) {
+        this.activeCompetitor.set(mapped);
+        this.updateSeoForCurrent();
+      }
+    });
+  }
+
   ngOnInit(): void {
+    this.updateSeoForCurrent();
+  }
+
+  private updateSeoForCurrent(): void {
+    const current = this.currentComparison();
+    const slug = KEY_TO_SLUG[current.key];
     this.seo.updatePageSeo({
-      title: 'WedFlow CRM vs Studio Ninja, Rundown.pro & Excel — Comparison',
+      title: `WedFlow CRM ${current.label} — Comparison`,
       description:
         'Side-by-side comparison of WedFlow CRM against Studio Ninja, Rundown.pro, and manual Excel & WhatsApp workflows for wedding photography studios.',
-      path: '/compare',
+      path: `/compare/${slug}`,
       breadcrumbs: [
         { name: 'Home', path: '/' },
-        { name: 'Comparison', path: '/compare' },
+        { name: 'Compare', path: '/compare/vsStudioNinja' },
+        { name: current.label, path: `/compare/${slug}` },
       ],
       pageType: 'WebPage',
     });
@@ -160,5 +205,8 @@ export class Comparison implements OnInit {
 
   selectCompetitor(key: CompetitorKey): void {
     this.activeCompetitor.set(key);
+    this.updateSeoForCurrent();
+    const slug = KEY_TO_SLUG[key];
+    this.router.navigate(['/compare', slug]);
   }
 }

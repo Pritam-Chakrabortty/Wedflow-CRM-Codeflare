@@ -1,0 +1,258 @@
+<header>
+  <div>
+    <h1>Task Management</h1>
+    <p class="sub">Team tasks across all projects &middot; {{ tasks().length }} records</p>
+  </div>
+  <div class="head-actions">
+    <button type="button" class="outline-btn" (click)="exportCsv()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+        <polyline points="7 10 12 15 17 10" />
+        <line x1="12" x2="12" y1="15" y2="3" />
+      </svg>
+      <span>Export</span>
+    </button>
+    <button type="button" class="solid" (click)="openNew()">+ Add record</button>
+  </div>
+</header>
+
+<div class="filter-row">
+  <select
+    class="filter-select"
+    aria-label="Filter by status"
+    [value]="statusFilter()"
+    (change)="statusFilter.set($any($event.target).value)"
+  >
+    <option value="all">All status</option>
+    @for (s of statusOptions; track s.value) {
+      <option [value]="s.value">{{ s.label }}</option>
+    }
+  </select>
+
+  <select
+    class="filter-select"
+    aria-label="Filter by priority"
+    [value]="priorityFilter()"
+    (change)="priorityFilter.set($any($event.target).value)"
+  >
+    <option value="all">All priority</option>
+    @for (p of priorityOptions; track p.value) {
+      <option [value]="p.value">{{ p.label }}</option>
+    }
+  </select>
+</div>
+
+<section class="ai">
+  <strong>✦ WEDFLOW AI &middot; SIMULATED</strong>
+  <p>
+    WedFlow AI: {{ highOpenCount() }} high-priority {{ highOpenCount() === 1 ? 'task' : 'tasks' }} due within 7 days
+    &mdash; two belong to Maya Chen (album QC + colour grade). Consider redistributing one to balance workload.
+  </p>
+</section>
+
+<div class="search-wrap">
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+    <circle cx="11" cy="11" r="8" />
+    <path d="m21 21-4.3-4.3" />
+  </svg>
+  <input
+    class="search"
+    type="search"
+    placeholder="Search task management..."
+    aria-label="Search task management"
+    [value]="search()"
+    (input)="search.set($any($event.target).value)"
+  />
+</div>
+
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        @for (c of columns; track c.key) {
+          <th>
+            <button type="button" class="sort" (click)="sortBy(c.key)">
+              {{ c.title }} <span class="sort-arrow">{{ sortIcon(c.key) }}</span>
+            </button>
+          </th>
+        }
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (t of rows(); track t.id) {
+        <tr>
+          <td class="title-cell">{{ t.title }}</td>
+          <td>{{ t.assignee }}</td>
+          <td>{{ t.project }}</td>
+          <td>{{ t.due | date: 'mediumDate' }}</td>
+          <td>
+            <span class="priority-pill" [class]="'priority-pill priority-pill--' + t.priority">{{ t.priority }}</span>
+          </td>
+          <td>
+            <select
+              class="status-select"
+              [class]="'status-select status-select--' + t.status"
+              [value]="t.status"
+              [attr.aria-label]="'Status for ' + t.title"
+              (change)="updateStatus(t, $any($event.target).value)"
+            >
+              @for (s of statusOptions; track s.value) {
+                <option [value]="s.value">{{ s.value }}</option>
+              }
+            </select>
+          </td>
+          <td class="actions-cell">
+            <div class="row-actions">
+              <button type="button" class="icon-btn" [attr.aria-label]="'Edit ' + t.title" (click)="openEdit(t)">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+                  <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
+                  <path d="m15 5 4 4" />
+                </svg>
+              </button>
+              <button type="button" class="icon-btn icon-del" [attr.aria-label]="'Delete ' + t.title" (click)="askDelete(t)">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+                  <path d="M3 6h18" />
+                  <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+                  <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+                </svg>
+              </button>
+            </div>
+          </td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="7" class="empty-row">No tasks found.</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
+
+@if (showForm()) {
+  <div class="overlay" (click)="showForm.set(false)">
+    <div
+      class="box record-box"
+      role="dialog"
+      aria-modal="true"
+      [attr.aria-label]="editingTask() ? 'Edit record' : 'New record'"
+      (click)="$event.stopPropagation()"
+    >
+      <div class="box-head">
+        <h2>{{ editingTask() ? 'Edit record' : 'New record' }}</h2>
+        <button type="button" class="close-x" aria-label="Close" (click)="showForm.set(false)">&times;</button>
+      </div>
+
+      <div class="two-col">
+        <label>
+          <span>Task title <em class="req">*</em></span>
+          <input
+            type="text"
+            placeholder="e.g. Finalise seating chart"
+            aria-label="Task title"
+            [value]="formTitle()"
+            (input)="formTitle.set($any($event.target).value)"
+          />
+        </label>
+
+        <label>
+          <span>Assignee <em class="req">*</em></span>
+          <input
+            type="text"
+            placeholder="e.g. Ava Rose"
+            aria-label="Assignee"
+            [value]="formAssignee()"
+            (input)="formAssignee.set($any($event.target).value)"
+          />
+        </label>
+
+        <label>
+          <span>Project</span>
+          <input
+            type="text"
+            placeholder="e.g. Palace Wedding"
+            aria-label="Project"
+            [value]="formProject()"
+            (input)="formProject.set($any($event.target).value)"
+          />
+        </label>
+
+        <label>
+          <span>Due date</span>
+          <input
+            type="date"
+            aria-label="Due date"
+            [value]="formDue()"
+            (input)="formDue.set($any($event.target).value)"
+          />
+        </label>
+
+        <label>
+          <span>Priority <em class="req">*</em></span>
+          <select
+            aria-label="Priority"
+            [value]="formPriority()"
+            (change)="formPriority.set($any($event.target).value)"
+          >
+            @for (p of priorityOptions; track p.value) {
+              <option [value]="p.value">{{ p.label }}</option>
+            }
+          </select>
+        </label>
+
+        <label>
+          <span>Status <em class="req">*</em></span>
+          <select
+            aria-label="Status"
+            [value]="formStatus()"
+            (change)="formStatus.set($any($event.target).value)"
+          >
+            @for (s of statusOptions; track s.value) {
+              <option [value]="s.value">{{ s.label }}</option>
+            }
+          </select>
+        </label>
+      </div>
+
+      @if (error()) {
+        <p class="error">{{ error() }}</p>
+      }
+
+      <div class="box-actions">
+        <button type="button" (click)="showForm.set(false)">Cancel</button>
+        <button type="button" class="solid" (click)="saveRecord()">
+          {{ editingTask() ? 'Save changes' : 'Create' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+@if (pendingDelete(); as target) {
+  <div class="overlay" (click)="pendingDelete.set(null)">
+    <div class="box confirm-box" role="alertdialog" aria-modal="true" aria-label="Confirm delete task" (click)="$event.stopPropagation()">
+      <div class="confirm-icon" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 6h18" />
+          <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+          <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+        </svg>
+      </div>
+      <h2>Delete task?</h2>
+      <p class="confirm-desc">
+        This will remove <strong>{{ target.title }}</strong> ({{ target.assignee }}) from your tasks list.
+      </p>
+      <div class="box-actions">
+        <button type="button" (click)="pendingDelete.set(null)">Cancel</button>
+        <button type="button" class="danger-solid" (click)="confirmDelete()">Delete task</button>
+      </div>
+    </div>
+  </div>
+}
+
+@if (lastDeleted(); as item) {
+  <div class="undo-toast" role="status" aria-live="polite">
+    <span>Deleted <strong>{{ item.task.title }}</strong></span>
+    <button type="button" class="undo-btn" (click)="undoDelete()">Undo</button>
+  </div>
+}
