@@ -227,6 +227,12 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/inbox/inbox').then((m) => m.Inbox),
       },
       {
+        path: 'templates',
+        canActivate: [featureAccessGuard],
+        data: { commonFeature: 'communication', featureLabel: 'Templates' },
+        loadComponent: () => import('./pages/templates/templates').then((m) => m.Templates),
+      },
+      {
         path: 'clients',
         canActivate: [featureAccessGuard],
         data: { commonFeature: 'crm', featureLabel: 'CRM & Customers' },
@@ -308,4 +314,5 @@ export const routes: Routes = [
       },
     ],
   },
+  
 ];
