@@ -1,0 +1,548 @@
+/* ==========================================================================
+   WedFlow — Design Tokens
+   Warm ivory background, charcoal sidebar, sage primary, champagne accent.
+   ========================================================================== */
+
+:root {
+  /* Palette */
+  --wf-ivory: #faf7f1;
+  --wf-ivory-deep: #f3eee3;
+  --wf-surface: #ffffff;
+  --wf-surface-raised: #fffdf8;
+
+  --wf-charcoal: #26282b;
+  --wf-charcoal-soft: #3a3d41;
+  --wf-charcoal-muted: #8b8f94;
+
+  --wf-sage: #7d8f69;
+  --wf-sage-strong: #5f7050;
+  --wf-sage-soft: #e8ecdf;
+  --wf-sage-tint: #f2f5ec;
+
+  --wf-champagne: #c9a86a;
+  --wf-champagne-soft: #f4ecdc;
+  --wf-champagne-tint: #faf5ea;
+
+  --wf-ink: #2b2d30;
+  --wf-ink-muted: #6b6e72;
+  --wf-ink-faint: #9a9da1;
+
+  --wf-line: #e8e3d8;
+  --wf-line-strong: #ddd6c7;
+
+  --wf-danger: #b4554a;
+  --wf-danger-soft: #f7e9e7;
+  --wf-warning: #c08a3e;
+  --wf-warning-soft: #f8efdd;
+  --wf-info: #5b7d9e;
+  --wf-info-soft: #e6edf3;
+  --wf-success: #6d8f5e;
+  --wf-success-soft: #e9f0e6;
+
+  /* Typography */
+  --wf-font-sans: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --wf-font-display: "Fraunces", "Playfair Display", Georgia, serif;
+
+  --wf-text-xs: 0.75rem;
+  --wf-text-sm: 0.8125rem;
+  --wf-text-base: 0.9375rem;
+  --wf-text-lg: 1.0625rem;
+  --wf-text-xl: 1.25rem;
+  --wf-text-2xl: 1.5rem;
+  --wf-text-3xl: 1.875rem;
+
+  /* Spacing scale */
+  --wf-space-1: 0.25rem;
+  --wf-space-2: 0.5rem;
+  --wf-space-3: 0.75rem;
+  --wf-space-4: 1rem;
+  --wf-space-5: 1.25rem;
+  --wf-space-6: 1.5rem;
+  --wf-space-8: 2rem;
+  --wf-space-10: 2.5rem;
+  --wf-space-12: 3rem;
+
+  /* Radii */
+  --wf-radius-sm: 8px;
+  --wf-radius-md: 12px;
+  --wf-radius-lg: 16px;
+  --wf-radius-xl: 20px;
+  --wf-radius-full: 999px;
+
+  /* Shadows */
+  --wf-shadow-sm: 0 1px 2px rgba(38, 40, 43, 0.05);
+  --wf-shadow-md: 0 4px 14px rgba(38, 40, 43, 0.07);
+  --wf-shadow-lg: 0 12px 32px rgba(38, 40, 43, 0.1);
+
+  /* Layout */
+  --wf-sidebar-width: 264px;
+  --wf-sidebar-collapsed: 76px;
+  --wf-topbar-height: 64px;
+  --wf-content-max: 1440px;
+}
+
+/* ==========================================================================
+   Base styles
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+.wf-shell {
+  margin: 0;
+  font-family: var(--wf-font-sans);
+  font-size: var(--wf-text-base);
+  line-height: 1.55;
+  color: var(--wf-ink);
+  background: var(--wf-ivory);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+.wf-shell h1,
+.wf-shell h2,
+.wf-shell h3,
+.wf-shell h4,
+.wf-shell h5,
+.wf-shell h6 {
+  font-family: var(--wf-font-display);
+  font-weight: 600;
+  color: var(--wf-ink);
+  margin: 0 0 var(--wf-space-2);
+}
+
+.wf-shell h1 { font-size: var(--wf-text-2xl); }
+.wf-shell h2 { font-size: var(--wf-text-xl); }
+.wf-shell h3 { font-size: var(--wf-text-lg); }
+
+.wf-shell p { margin: 0 0 var(--wf-space-3); }
+.wf-shell a { color: var(--wf-sage-strong); text-decoration: none; }
+.wf-shell button { font-family: inherit; }
+
+/* Shared primitives */
+.wf-card {
+  background: var(--wf-surface);
+  border: 1px solid var(--wf-line);
+  border-radius: var(--wf-radius-lg);
+  box-shadow: var(--wf-shadow-sm);
+}
+
+.wf-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--wf-space-2);
+  padding: var(--wf-space-2) var(--wf-space-4);
+  border-radius: var(--wf-radius-md);
+  border: 1px solid var(--wf-line-strong);
+  background: var(--wf-surface);
+  color: var(--wf-ink);
+  font-size: var(--wf-text-sm);
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+
+  &:hover {
+    background: var(--wf-ivory-deep);
+    border-color: var(--wf-charcoal-muted);
+  }
+
+  &--primary {
+    background: var(--wf-sage);
+    border-color: var(--wf-sage);
+    color: #fff;
+
+    &:hover {
+      background: var(--wf-sage-strong);
+      border-color: var(--wf-sage-strong);
+    }
+  }
+
+  &--champagne {
+    background: var(--wf-champagne);
+    border-color: var(--wf-champagne);
+    color: #fff;
+
+    &:hover {
+      background: #b8975a;
+      border-color: #b8975a;
+    }
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--wf-sage);
+    outline-offset: 2px;
+  }
+}
+
+.wf-input {
+  width: 100%;
+  padding: var(--wf-space-2) var(--wf-space-3);
+  border: 1px solid var(--wf-line-strong);
+  border-radius: var(--wf-radius-md);
+  background: var(--wf-surface);
+  font: inherit;
+  color: var(--wf-ink);
+
+  &:focus {
+    outline: 2px solid var(--wf-sage);
+    outline-offset: 1px;
+    border-color: var(--wf-sage);
+  }
+}
+
+.wf-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px var(--wf-space-2);
+  border-radius: var(--wf-radius-full);
+  font-size: var(--wf-text-xs);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+
+  &--sage { background: var(--wf-sage-soft); color: var(--wf-sage-strong); }
+  &--champagne { background: var(--wf-champagne-soft); color: #8a6d3b; }
+  &--neutral { background: var(--wf-ivory-deep); color: var(--wf-ink-muted); }
+}
+
+.wf-page {
+  padding: var(--wf-space-6) var(--wf-space-8);
+  max-width: var(--wf-content-max);
+  margin: 0 auto;
+}
+
+.wf-page-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--wf-space-4);
+  margin-bottom: var(--wf-space-6);
+
+  .wf-page-subtitle {
+    color: var(--wf-ink-muted);
+    font-size: var(--wf-text-sm);
+    margin: 0;
+  }
+}
+
+.wf-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--wf-space-3);
+  padding: var(--wf-space-12) var(--wf-space-6);
+  text-align: center;
+  color: var(--wf-ink-muted);
+
+  svg { color: var(--wf-ink-faint); }
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ==========================================================================
+   Auth pages
+   ========================================================================== */
+
+.wf-auth-heading {
+  font-size: var(--wf-text-2xl);
+  margin-bottom: var(--wf-space-1);
+}
+
+.wf-auth-sub {
+  color: var(--wf-ink-muted);
+  font-size: var(--wf-text-sm);
+  margin: 0 0 var(--wf-space-6);
+}
+
+.wf-auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wf-space-4);
+}
+
+.wf-auth-footer {
+  margin-top: var(--wf-space-6);
+  padding-top: var(--wf-space-4);
+  border-top: 1px solid var(--wf-line);
+  font-size: var(--wf-text-sm);
+  color: var(--wf-ink-muted);
+  text-align: center;
+
+  a { font-weight: 600; }
+}
+
+.wf-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--wf-space-2);
+  padding: var(--wf-space-3) var(--wf-space-4);
+  border-radius: var(--wf-radius-md);
+  font-size: var(--wf-text-sm);
+  margin-bottom: var(--wf-space-4);
+
+  &--error {
+    background: var(--wf-danger-soft);
+    color: var(--wf-danger);
+    border: 1px solid #eccfc9;
+  }
+
+  &--success {
+    background: var(--wf-success-soft);
+    color: var(--wf-success);
+    border: 1px solid #cfe0c9;
+  }
+
+  &--info {
+    background: var(--wf-info-soft);
+    color: var(--wf-info);
+    border: 1px solid #cfdce8;
+  }
+}
+
+.wf-password-wrap {
+  position: relative;
+
+  .wf-input { padding-right: 42px; }
+
+  button {
+    position: absolute;
+    right: 6px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border: none;
+    border-radius: var(--wf-radius-sm);
+    background: transparent;
+    color: var(--wf-ink-faint);
+    cursor: pointer;
+
+    &:hover { color: var(--wf-ink); background: var(--wf-ivory-deep); }
+  }
+}
+
+.wf-auth-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--wf-space-3);
+  font-size: var(--wf-text-sm);
+}
+
+.wf-checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--wf-space-2);
+  color: var(--wf-ink-muted);
+  cursor: pointer;
+
+  input { accent-color: var(--wf-sage); width: 15px; height: 15px; }
+}
+
+/* ==========================================================================
+   Onboarding wizard
+   ========================================================================== */
+
+.wf-onboarding-page {
+  width: 100%;
+  max-width: 780px;
+}
+
+.wf-onboarding-card {
+  padding: var(--wf-space-8);
+  background: var(--wf-surface-raised);
+}
+
+.wf-onboarding-title {
+  font-size: var(--wf-text-2xl);
+  margin-bottom: var(--wf-space-1);
+}
+
+.wf-onboarding-sub {
+  color: var(--wf-ink-muted);
+  font-size: var(--wf-text-sm);
+  margin: 0 0 var(--wf-space-6);
+}
+
+.wf-step-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: var(--wf-space-4);
+}
+
+@media (max-width: 860px) {
+  .wf-onboarding-header-row { flex-direction: column; align-items: stretch; }
+  .wf-onboarding-card { padding: var(--wf-space-5); }
+}
+
+/* OTP inputs */
+.wf-otp-row {
+  display: flex;
+  gap: var(--wf-space-2);
+  justify-content: center;
+}
+
+.wf-otp-input {
+  width: 46px;
+  height: 54px;
+  text-align: center;
+  font-size: var(--wf-text-xl);
+  font-weight: 600;
+  font-family: var(--wf-font-display);
+  border: 1.5px solid var(--wf-line-strong);
+  border-radius: var(--wf-radius-md);
+  background: var(--wf-surface);
+  color: var(--wf-ink);
+
+  &:focus {
+    outline: none;
+    border-color: var(--wf-sage);
+    box-shadow: 0 0 0 3px var(--wf-sage-soft);
+  }
+
+  &--filled { border-color: var(--wf-sage); }
+}
+
+@media (max-width: 480px) {
+  .wf-otp-input { width: 40px; height: 48px; }
+}
+
+/* Modal footer — applied to any element marked [modal-footer] inside wf-modal */
+.wf-modal [modal-footer] {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--wf-space-2);
+  margin: var(--wf-space-5) calc(-1 * var(--wf-space-5)) calc(-1 * var(--wf-space-5));
+  padding: var(--wf-space-4) var(--wf-space-5);
+  border-top: 1px solid var(--wf-line);
+  background: var(--wf-surface-raised);
+  border-radius: 0 0 var(--wf-radius-lg) var(--wf-radius-lg);
+}
+
+/* ==========================================================================
+   Legacy WedFlow global element styles — neutralized inside the UC shell.
+   `:where()` keeps specificity at element level so UC component classes
+   always win. This file is imported after styles.scss.
+   ========================================================================== */
+
+:where(.wf-shell) button,
+:where(.wf-shell) [type='button'],
+:where(.wf-shell) [type='submit'],
+:where(.wf-shell) [type='reset'] {
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  box-shadow: none;
+  transform: none;
+  font-weight: inherit;
+}
+
+:where(.wf-shell) button:hover,
+:where(.wf-shell) [type='button']:hover,
+:where(.wf-shell) [type='submit']:hover,
+:where(.wf-shell) button:active,
+:where(.wf-shell) button:focus-visible {
+  background: none;
+  border-color: transparent;
+  color: inherit;
+  box-shadow: none;
+  transform: none;
+}
+
+:where(.wf-shell) input,
+:where(.wf-shell) select,
+:where(.wf-shell) textarea {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  padding: 0;
+  box-shadow: none;
+  font: inherit;
+}
+
+:where(.wf-shell) input:focus,
+:where(.wf-shell) select:focus,
+:where(.wf-shell) textarea:focus {
+  border-color: transparent;
+  box-shadow: none;
+  outline: none;
+}
+
+:where(.wf-shell) input::placeholder,
+:where(.wf-shell) textarea::placeholder {
+  color: var(--wf-ink-faint);
+}
+
+:where(.wf-shell) table {
+  border-collapse: collapse;
+}
+
+:where(.wf-shell) table th,
+:where(.wf-shell) table td {
+  border-bottom: 0;
+  background: transparent;
+  color: inherit;
+  padding: 0;
+  font-weight: inherit;
+  text-align: left;
+}
+
+:where(.wf-shell) table tr:hover td {
+  background: transparent;
+}
+
+:where(.wf-shell) h1,
+:where(.wf-shell) h2,
+:where(.wf-shell) h3,
+:where(.wf-shell) h4,
+:where(.wf-shell) h5,
+:where(.wf-shell) h6 {
+  letter-spacing: normal;
+  background: none;
+  -webkit-text-fill-color: currentColor;
+}
+
+:where(.wf-shell) a:hover {
+  color: var(--wf-sage-strong);
+  text-decoration: none;
+}
+
+:where(.wf-shell) hr {
+  border: 0;
+  height: 0;
+  background: none;
+  margin: var(--wf-space-4) 0;
+  border-top: 1px solid var(--wf-line);
+}
+
+:where(.wf-shell) code,
+:where(.wf-shell) pre {
+  background: transparent;
+  border-radius: 0;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+}

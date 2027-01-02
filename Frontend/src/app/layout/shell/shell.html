@@ -1,0 +1,354 @@
+<div class="wf-shell" [class.wf-shell--collapsed]="collapsed()">
+  <!-- ======================= Sidebar ======================= -->
+  <aside class="wf-sidebar" [class.wf-sidebar--open]="mobileOpen()" aria-label="Main navigation">
+    <div class="wf-sidebar__brand">
+      <a routerLink="/dashboard" class="wf-sidebar__logo" (click)="closeMobile()">
+        <span class="wf-sidebar__logo-mark" aria-hidden="true">W</span>
+        @if (!collapsed()) {
+          <span class="wf-sidebar__logo-text">WedFlow</span>
+        }
+      </a>
+      <button
+        type="button"
+        class="wf-sidebar__collapse"
+        (click)="toggleSidebar()"
+        [attr.aria-label]="collapsed() ? 'Expand sidebar' : 'Collapse sidebar'"
+      >
+        <svg lucideIcon="panel-left-close" [size]="18" />
+      </button>
+    </div>
+
+    <nav class="wf-sidebar__nav">
+      @for (section of sections(); track section.id) {
+        <div class="wf-nav-section">
+          @if (!collapsed()) {
+            <p class="wf-nav-section__label">{{ section.label }}</p>
+          } @else {
+            <div class="wf-nav-section__divider" aria-hidden="true"></div>
+          }
+          <ul class="wf-nav-list">
+            @for (item of section.items; track item.id) {
+              <li>
+                <a
+                  [routerLink]="item.route"
+                  routerLinkActive="wf-nav-link--active"
+                  [routerLinkActiveOptions]="{ exact: item.route === '/dashboard' }"
+                  class="wf-nav-link"
+                  [class.wf-nav-link--icon-only]="collapsed()"
+                  [title]="collapsed() ? item.label : null"
+                  (click)="closeMobile()"
+                >
+                  <svg [lucideIcon]="item.icon" [size]="18" aria-hidden="true" />
+                  @if (!collapsed()) {
+                    <span class="wf-nav-link__label">{{ item.label }}</span>
+                  }
+                </a>
+              </li>
+            }
+          </ul>
+        </div>
+      }
+    </nav>
+
+    <div class="wf-sidebar__footer">
+      <a routerLink="/ai" class="wf-ai-card" [class.wf-ai-card--collapsed]="collapsed()" title="WedFlow AI">
+        <svg lucideIcon="sparkles" [size]="16" aria-hidden="true" />
+        @if (!collapsed()) {
+          <span>
+            <strong>WedFlow AI</strong>
+            <small>Ask anything about your business</small>
+          </span>
+        }
+      </a>
+    </div>
+  </aside>
+
+  @if (mobileOpen()) {
+    <div class="wf-sidebar-backdrop" (click)="closeMobile()" aria-hidden="true"></div>
+  }
+
+  <!-- ======================= Main column ======================= -->
+  <div class="wf-main">
+    <header class="wf-topbar">
+      <div class="wf-topbar__left">
+        <button
+          type="button"
+          class="wf-icon-btn wf-icon-btn--mobile"
+          (click)="toggleMobile()"
+          aria-label="Open navigation"
+        >
+          <svg lucideIcon="menu" [size]="20" />
+        </button>
+
+        <!-- Organisation switcher -->
+        <div class="wf-dropdown">
+          <button
+            type="button"
+            class="wf-switcher wf-switcher--org"
+            (click)="toggleOrgMenu()"
+            [attr.aria-expanded]="orgMenuOpen()"
+            aria-haspopup="true"
+            aria-label="Switch organisation"
+          >
+            <span class="wf-switcher__mark" aria-hidden="true">{{ orgContext.currentOrg().name.charAt(0) }}</span>
+            @if (!collapsed()) {
+              <span class="wf-switcher__text">
+                <strong>{{ orgContext.currentOrg().name }}</strong>
+                <small>{{ orgContext.currentOrg().plan }} plan</small>
+              </span>
+            }
+            <svg lucideIcon="chevron-down" [size]="14" aria-hidden="true" />
+          </button>
+          @if (orgMenuOpen()) {
+            <div class="wf-dropdown__menu wf-dropdown__menu--left wf-dropdown__menu--orgs">
+              <p class="wf-dropdown__heading">Organisations</p>
+              @for (org of orgContext.organizationsList; track org.id) {
+                <button
+                  type="button"
+                  class="wf-dropdown__item wf-org-item"
+                  [class.wf-dropdown__item--active]="org.id === orgContext.currentOrg().id"
+                  (click)="selectOrg(org.id)"
+                >
+                  <span class="wf-org-item__mark" aria-hidden="true">{{ org.name.charAt(0) }}</span>
+                  <span class="wf-org-item__text">
+                    <strong>{{ org.name }}</strong>
+                    <small>{{ org.categories.length }} businesses · {{ org.memberCount }} members</small>
+                  </span>
+                  @if (org.id === orgContext.currentOrg().id) {
+                    <svg lucideIcon="check" [size]="14" aria-hidden="true" />
+                  }
+                </button>
+              }
+            </div>
+          }
+        </div>
+
+        <!-- Business category switcher -->
+        <div class="wf-dropdown">
+          <button
+            type="button"
+            class="wf-switcher"
+            (click)="toggleCategoryMenu()"
+            [attr.aria-expanded]="categoryMenuOpen()"
+            aria-haspopup="true"
+            aria-label="Switch business category"
+          >
+            @if (orgContext.activeCategoryMeta(); as cat) {
+              <span class="wf-switcher__cat" [style.background]="cat.accentSoft" [style.color]="cat.accent">
+                <svg [lucideIcon]="cat.icon" [size]="13" aria-hidden="true" />
+              </span>
+            } @else {
+              <span class="wf-switcher__cat wf-switcher__cat--all">
+                <svg lucideIcon="layout-grid" [size]="13" aria-hidden="true" />
+              </span>
+            }
+            <span class="wf-switcher__label">{{ activeCategoryLabel() }}</span>
+            <svg lucideIcon="chevron-down" [size]="13" aria-hidden="true" />
+          </button>
+          @if (categoryMenuOpen()) {
+            <div class="wf-dropdown__menu wf-dropdown__menu--left">
+              <p class="wf-dropdown__heading">Business category</p>
+              <button
+                type="button"
+                class="wf-dropdown__item"
+                [class.wf-dropdown__item--active]="orgContext.activeCategory() === null"
+                (click)="selectCategory(null)"
+              >
+                All businesses
+              </button>
+              @for (cat of orgContext.enabledCategoryMetas(); track cat.id) {
+                <button
+                  type="button"
+                  class="wf-dropdown__item"
+                  [class.wf-dropdown__item--active]="orgContext.activeCategory() === cat.id"
+                  (click)="selectCategory(cat.id)"
+                >
+                  <span class="wf-dropdown__item-icon" [style.color]="cat.accent">
+                    <svg [lucideIcon]="cat.icon" [size]="14" aria-hidden="true" />
+                  </span>
+                  {{ cat.label }}
+                </button>
+              }
+            </div>
+          }
+        </div>
+
+        <!-- Business unit switcher -->
+        @if (showUnitSwitcher()) {
+          <div class="wf-dropdown">
+            <button
+              type="button"
+              class="wf-switcher"
+              (click)="toggleUnitMenu()"
+              [attr.aria-expanded]="unitMenuOpen()"
+              aria-haspopup="true"
+              aria-label="Switch business unit"
+            >
+              <span class="wf-switcher__cat wf-switcher__cat--all">
+                <svg lucideIcon="layers" [size]="13" aria-hidden="true" />
+              </span>
+              <span class="wf-switcher__label">{{ activeUnitLabel() }}</span>
+              <svg lucideIcon="chevron-down" [size]="13" aria-hidden="true" />
+            </button>
+            @if (unitMenuOpen()) {
+              <div class="wf-dropdown__menu wf-dropdown__menu--left">
+                <p class="wf-dropdown__heading">Business unit</p>
+                <button
+                  type="button"
+                  class="wf-dropdown__item"
+                  [class.wf-dropdown__item--active]="orgContext.activeUnit() === null"
+                  (click)="selectUnit(null)"
+                >
+                  All units
+                </button>
+                @for (unit of orgContext.unitsForActiveCategory(); track unit) {
+                  <button
+                    type="button"
+                    class="wf-dropdown__item"
+                    [class.wf-dropdown__item--active]="orgContext.activeUnit() === unit"
+                    (click)="selectUnit(unit)"
+                  >
+                    {{ unit }}
+                  </button>
+                }
+              </div>
+            }
+          </div>
+        }
+      </div>
+
+      <div class="wf-topbar__right">
+        <!-- Global search -->
+        <div class="wf-search" [class.wf-search--open]="searchOpen()">
+          <div class="wf-search__box">
+            <svg lucideIcon="search" [size]="16" aria-hidden="true" class="wf-search__icon" />
+            <input
+              type="search"
+              class="wf-search__input"
+              placeholder="Search anything…"
+              aria-label="Global search"
+              [value]="searchQuery()"
+              (input)="onSearchInput($any($event.target).value)"
+              (focus)="searchOpen.set(true)"
+              (keydown.escape)="toggleSearch()"
+            />
+            @if (searchQuery()) {
+              <button type="button" class="wf-search__clear" (click)="searchService.clear()" aria-label="Clear search">
+                <svg lucideIcon="x" [size]="14" />
+              </button>
+            }
+          </div>
+          @if (searchOpen() && searchResults().length > 0) {
+            <div class="wf-search__results" role="listbox" aria-label="Search results">
+              @for (result of searchResults(); track result.id) {
+                <button type="button" class="wf-search__result" role="option" (click)="selectResult(result)">
+                  <span class="wf-search__result-icon">
+                    <svg lucideIcon="search" [size]="14" aria-hidden="true" />
+                  </span>
+                  <span class="wf-search__result-text">
+                    <strong>{{ result.label }}</strong>
+                    <small>{{ result.detail }}</small>
+                  </span>
+                  <span class="wf-search__result-group">{{ result.group }}</span>
+                </button>
+              }
+            </div>
+          } @else if (searchOpen() && searchQuery().length >= 2) {
+            <div class="wf-search__results">
+              <p class="wf-search__empty">No results for “{{ searchQuery() }}”</p>
+            </div>
+          }
+        </div>
+
+        <!-- Notification centre -->
+        <div class="wf-dropdown">
+          <button
+            type="button"
+            class="wf-icon-btn"
+            (click)="toggleNotifications()"
+            aria-label="Notifications"
+            [attr.aria-expanded]="notificationsOpen()"
+          >
+            <svg lucideIcon="bell" [size]="18" />
+            @if (unreadCount() > 0) {
+              <span class="wf-icon-btn__count">{{ unreadCount() }}</span>
+            }
+          </button>
+          @if (notificationsOpen()) {
+            <div class="wf-dropdown__menu wf-dropdown__menu--right wf-dropdown__menu--notifications">
+              <div class="wf-notif__head">
+                <p class="wf-dropdown__heading" style="padding:0">Notifications</p>
+                @if (unreadCount() > 0) {
+                  <button type="button" class="wf-linklike" (click)="markAllRead()">Mark all read</button>
+                }
+              </div>
+              <ul class="wf-notif__list">
+                @for (n of notifications(); track n.id) {
+                  <li class="wf-notif__item" [class.wf-notif__item--unread]="n.unread">
+                    <span class="wf-notif__icon">
+                      <svg lucideIcon="{{ n.icon }}" [size]="15" aria-hidden="true" />
+                    </span>
+                    <span class="wf-notif__body">
+                      <strong>{{ n.title }}</strong>
+                      <small>{{ n.body }}</small>
+                    </span>
+                    <span class="wf-notif__time">{{ n.time }}</span>
+                  </li>
+                }
+              </ul>
+            </div>
+          }
+        </div>
+
+        <!-- WedFlow AI shortcut -->
+        <a routerLink="/ai" class="wf-ai-btn" title="WedFlow AI assistant" aria-label="WedFlow AI assistant">
+          <svg lucideIcon="sparkles" [size]="16" />
+          <span>AI</span>
+        </a>
+
+        <!-- User profile -->
+        <div class="wf-dropdown">
+          <button
+            type="button"
+            class="wf-profile"
+            (click)="toggleProfile()"
+            aria-label="User profile"
+            [attr.aria-expanded]="profileOpen()"
+          >
+            <span class="wf-profile__avatar" aria-hidden="true">{{ (user()?.name ?? 'U').charAt(0).toUpperCase() }}</span>
+            <span class="wf-profile__name">{{ user()?.name ?? 'User' }}</span>
+            <svg lucideIcon="chevron-down" [size]="14" aria-hidden="true" />
+          </button>
+          @if (profileOpen()) {
+            <div class="wf-dropdown__menu wf-dropdown__menu--right">
+              <div class="wf-dropdown__user">
+                <strong>{{ user()?.name }}</strong>
+                <small>{{ user()?.email }}</small>
+              </div>
+              <a class="wf-dropdown__item" routerLink="/settings" (click)="profileOpen.set(false)">Profile &amp; settings</a>
+              <button type="button" class="wf-dropdown__item" (click)="profileOpen.set(false)">Organisation</button>
+              <hr class="wf-dropdown__divider" />
+              <p class="wf-dropdown__label">External portals (demo)</p>
+              <a class="wf-dropdown__item" routerLink="/portal/client/overview" (click)="profileOpen.set(false)">Client portal</a>
+              <a class="wf-dropdown__item" routerLink="/portal/freelancer/profile" (click)="profileOpen.set(false)">Freelancer portal</a>
+              <a class="wf-dropdown__item" routerLink="/portal/vendor/orders" (click)="profileOpen.set(false)">Vendor portal</a>
+              <hr class="wf-dropdown__divider" />
+              <button type="button" class="wf-dropdown__item wf-dropdown__item--danger" (click)="logout()">
+                <svg lucideIcon="log-out" [size]="14" aria-hidden="true" style="vertical-align:-2px; margin-right:6px" />
+                Sign out
+              </button>
+            </div>
+          }
+        </div>
+      </div>
+    </header>
+
+    <div class="wf-breadcrumb-bar">
+      <wf-breadcrumb />
+    </div>
+
+    <main class="wf-content">
+      <router-outlet />
+    </main>
+  </div>
+</div>

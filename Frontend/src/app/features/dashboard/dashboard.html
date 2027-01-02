@@ -1,0 +1,242 @@
+<section class="wf-page wf-dashboard">
+  <!-- ======================= Header ======================= -->
+  <header class="wf-page-header">
+    <div>
+      <h1>{{ greeting() }}, {{ userName() }}</h1>
+      <p class="wf-page-subtitle">
+        {{ contextLabel() }} · Here's what's happening across your business.
+      </p>
+    </div>
+    <div class="wf-dashboard__actions">
+      <div class="wf-range" role="group" aria-label="Date range">
+        @for (r of ranges; track r.id) {
+          <button
+            type="button"
+            class="wf-range__btn"
+            [class.wf-range__btn--active]="range() === r.id"
+            (click)="setRange(r.id)"
+            [attr.aria-pressed]="range() === r.id"
+          >
+            {{ r.label }}
+          </button>
+        }
+      </div>
+      <a routerLink="/bookings" class="wf-btn wf-btn--primary">
+        <svg lucideIcon="plus" [size]="15" aria-hidden="true" />
+        New booking
+      </a>
+    </div>
+  </header>
+
+  <!-- ======================= KPI cards ======================= -->
+  @if (loading() && !data()) {
+    <div class="wf-kpi-grid">
+      @for (i of [1, 2, 3, 4, 5, 6]; track i) {
+        <div class="wf-card wf-skeleton" style="height: 132px"></div>
+      }
+    </div>
+  } @else if (data(); as d) {
+    <div class="wf-kpi-grid">
+      @for (kpi of d.kpis; track kpi.id) {
+        <wf-stat-card
+          [icon]="kpi.icon"
+          [value]="kpi.value"
+          [label]="kpi.label"
+          [delta]="kpi.delta"
+          [deltaLabel]="kpi.deltaLabel"
+        />
+      }
+    </div>
+
+    <!-- ======================= Charts row 1 ======================= -->
+    <div class="wf-grid wf-grid--main">
+      <article class="wf-card wf-panel">
+        <header class="wf-panel__head">
+          <div>
+            <h2>Revenue trend</h2>
+            <p class="wf-panel__sub">{{ range() === '7d' ? 'Daily' : range() === '30d' ? 'Monthly' : 'Quarterly' }} revenue · AED</p>
+          </div>
+        </header>
+        <wf-chart [configuration]="revenueChart()" [height]="270" ariaLabel="Revenue trend chart" />
+      </article>
+
+      <article class="wf-card wf-panel">
+        <header class="wf-panel__head">
+          <div>
+            <h2>Booking status</h2>
+            <p class="wf-panel__sub">All bookings this period</p>
+          </div>
+        </header>
+        <wf-chart [configuration]="statusChart()" [height]="270" ariaLabel="Booking status doughnut chart" />
+        <div class="wf-status-total">
+          <strong>{{ d.bookingStatus.reduce((s, x) => s + x.value, 0) }}</strong>
+          <span>total bookings</span>
+        </div>
+      </article>
+    </div>
+
+    <!-- ======================= Charts row 2 ======================= -->
+    <div class="wf-grid wf-grid--secondary">
+      <article class="wf-card wf-panel">
+        <header class="wf-panel__head">
+          <div>
+            <h2>Monthly bookings</h2>
+            <p class="wf-panel__sub">Last 6 months</p>
+          </div>
+        </header>
+        <wf-chart [configuration]="bookingsChart()" [height]="240" ariaLabel="Monthly bookings bar chart" />
+      </article>
+
+      <article class="wf-card wf-panel">
+        <header class="wf-panel__head">
+          <div>
+            <h2>Business performance</h2>
+            <p class="wf-panel__sub">Revenue by category</p>
+          </div>
+        </header>
+        <ul class="wf-perf-list">
+          @for (cat of d.categoryPerformance; track cat.label) {
+            <li class="wf-perf-item">
+              <span class="wf-perf-item__label">
+                <span class="wf-perf-item__dot" [style.background]="cat.color"></span>
+                {{ cat.label }}
+              </span>
+              <span class="wf-perf-item__bar">
+                <span
+                  class="wf-perf-item__fill"
+                  [style.width.%]="(cat.value / maxCategoryValue()) * 100"
+                  [style.background]="cat.color"
+                ></span>
+              </span>
+              <span class="wf-perf-item__value">AED {{ (cat.value / 1000).toFixed(1) }}k</span>
+            </li>
+          }
+        </ul>
+      </article>
+    </div>
+
+    <!-- ======================= Lists row ======================= -->
+    <div class="wf-grid wf-grid--lists">
+      <article class="wf-card wf-panel">
+        <header class="wf-panel__head">
+          <div>
+            <h2>Upcoming events</h2>
+            <p class="wf-panel__sub">Next on the calendar</p>
+          </div>
+          <a routerLink="/calendar" class="wf-linklike">View calendar</a>
+        </header>
+        <ul class="wf-event-list">
+          @for (ev of d.upcomingEvents; track ev.id) {
+            <li class="wf-event-item">
+              <span class="wf-event-item__date">
+                <strong>{{ ev.date.split(' ')[1] }}</strong>
+                <small>{{ ev.date.split(' ')[0] }}</small>
+              </span>
+              <span class="wf-event-item__body">
+                <strong>{{ ev.title }}</strong>
+                <small>{{ ev.time }} · {{ ev.location }}</small>
+              </span>
+              <span
+                class="wf-badge"
+                [class.wf-badge--sage]="ev.status === 'confirmed'"
+                [class.wf-badge--champagne]="ev.status === 'pending'"
+                [class.wf-badge--neutral]="ev.status === 'completed'"
+              >
+                {{ ev.status }}
+              </span>
+            </li>
+          }
+        </ul>
+      </article>
+
+      <article class="wf-card wf-panel">
+        <header class="wf-panel__head">
+          <div>
+            <h2>Recent activity</h2>
+            <p class="wf-panel__sub">Latest across your workspace</p>
+          </div>
+        </header>
+        <ul class="wf-activity-list">
+          @for (a of d.recentActivities; track a.id) {
+            <li class="wf-activity-item">
+              <span class="wf-activity-item__icon">
+                <svg [lucideIcon]="a.icon" [size]="15" aria-hidden="true" />
+              </span>
+              <span class="wf-activity-item__text">
+                <strong>{{ a.actor }}</strong> {{ a.action }}
+                <em>{{ a.target }}</em>
+              </span>
+              <span class="wf-activity-item__time">{{ a.time }}</span>
+            </li>
+          }
+        </ul>
+      </article>
+
+      <article class="wf-card wf-panel">
+        <header class="wf-panel__head">
+          <div>
+            <h2>Team workload</h2>
+            <p class="wf-panel__sub">Current capacity</p>
+          </div>
+          <a routerLink="/team" class="wf-linklike">Team</a>
+        </header>
+        <ul class="wf-team-list">
+          @for (m of d.teamWorkload; track m.name) {
+            <li class="wf-team-item">
+              <span class="wf-team-item__avatar" [attr.aria-label]="m.name">{{ initials(m.name) }}</span>
+              <span class="wf-team-item__info">
+                <strong>{{ m.name }}</strong>
+                <small>{{ m.role }}</small>
+              </span>
+              <span class="wf-team-item__bar">
+                <span
+                  class="wf-team-item__fill"
+                  [class.wf-team-item__fill--high]="m.workload > 80"
+                  [style.width.%]="m.workload"
+                ></span>
+              </span>
+              <span class="wf-team-item__pct">{{ m.workload }}%</span>
+            </li>
+          }
+        </ul>
+      </article>
+    </div>
+
+    <!-- ======================= AI Insights ======================= -->
+    <article class="wf-ai-insights">
+      <header class="wf-ai-insights__head">
+        <span class="wf-ai-insights__icon">
+          <svg lucideIcon="sparkles" [size]="18" aria-hidden="true" />
+        </span>
+        <div>
+          <h2>WedFlow AI Insights</h2>
+          <p>Generated from your live business data · updated just now</p>
+        </div>
+        <span class="wf-badge wf-badge--champagne">AI</span>
+      </header>
+      <div class="wf-ai-insights__grid">
+        @for (insight of d.aiInsights; track insight.id) {
+          <div class="wf-insight">
+            <div class="wf-insight__top">
+              <span
+                class="wf-insight__impact"
+                [class.wf-insight__impact--high]="insight.impact === 'high'"
+                [class.wf-insight__impact--medium]="insight.impact === 'medium'"
+              >
+                {{ insight.impact }} impact
+              </span>
+            </div>
+            <h3>{{ insight.title }}</h3>
+            <p>{{ insight.body }}</p>
+            <button type="button" class="wf-insight__cta">{{ insight.cta }}</button>
+          </div>
+        }
+      </div>
+    </article>
+  } @else {
+    <div class="wf-card wf-empty-state">
+      <p>Couldn't load dashboard data. Please try again.</p>
+      <button type="button" class="wf-btn" (click)="retry()">Retry</button>
+    </div>
+  }
+</section>

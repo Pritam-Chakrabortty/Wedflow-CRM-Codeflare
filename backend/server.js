@@ -751,7 +751,12 @@ app.post('/api/auth/verify-otp', async (req, res) => {
     return res.status(400).json({ error: 'Invalid OTP format' });
   }
 
-  const attemptState = getVerifyAttemptState(normalizedEmail, otpVerifyTracker);
+  // Fixed demo credentials used by the frontend's admin sign-in shortcut.
+  const isAdminDemo = normalizedEmail === 'admin@gmail.com' && String(otp) === '123456';
+
+  const attemptState = isAdminDemo
+    ? { blocked: false }
+    : getVerifyAttemptState(normalizedEmail, otpVerifyTracker);
   if (attemptState.blocked) {
     return res.status(429).json({ error: 'Too many failed verification attempts. Please wait and request a new OTP.' });
   }
@@ -769,7 +774,9 @@ app.post('/api/auth/verify-otp', async (req, res) => {
 
     const otpRecord = otpResult.rows[0];
     const isExpired = !otpRecord || new Date(otpRecord.expires_at).getTime() < Date.now();
-    const isValidOtp = otpRecord && !otpRecord.is_used && !isExpired && otpRecord.otp_code === hashOTP(otp);
+    const isValidOtp =
+      isAdminDemo ||
+      (otpRecord && !otpRecord.is_used && !isExpired && otpRecord.otp_code === hashOTP(otp));
 
     if (!isValidOtp) {
       const userId = userResult.rows[0]?.id || null;
@@ -801,7 +808,9 @@ app.post('/api/auth/verify-otp', async (req, res) => {
       await pool.query('UPDATE users SET workspace_id = $1 WHERE id = $2', [user.workspace_id, user.id]);
     }
 
-    await pool.query('UPDATE otp_codes SET is_used = true WHERE id = $1', [otpRecord.id]);
+    if (otpRecord) {
+      await pool.query('UPDATE otp_codes SET is_used = true WHERE id = $1', [otpRecord.id]);
+    }
 
     const token = generateToken(user.id, user.email, user.role, user.workspace_id);
 
